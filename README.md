@@ -13,7 +13,7 @@ Halaman bio profile interaktif berbentuk name tag berlanyard. Kartunya bisa dita
 - **Suara pegas "boing" otomatis** — bunyi pas kartu dilepas.
 - **Dinding stiker buku tamu** — pengunjung menempel stiker di buku tamu, tersimpan di Supabase, tetap ada setelah refresh dan bisa dilihat semua pengunjung secara realtime. Publik hanya bisa melihat dan menambah stiker, tidak bisa menghapus punya orang lain.
 - **Kode rahasia** — ketik R-A-F-F (atau tap "Edisi terbatas" 4× di HP) buat Edisi Emas.
-- **Unduh kartu PNG** — wallpaper 1080×1920, stiker yang nempel ikut tergambar.
+- **Layar loading** — semua proses (font, foto, pemutar musik, buku tamu, stiker, QR) dibereskan dulu sebelum halaman dibuka.
 - **Musik latar otomatis** — pemutar YouTube resmi "Cowok Red Flag" (DNA & QoryGore) mulai dari menit 1:50, menyala pada sentuhan pertama, segmennya di-loop.
 - **Buku tamu bersama** — tinggalkan stempel nama + pesan dan stiker di dinding tamu; semuanya tersimpan di Supabase, awet setelah refresh, dan terlihat di semua device secara realtime.
 - **Mood sesuai hari** — kartu berubah tag-nya mengikuti hari.
