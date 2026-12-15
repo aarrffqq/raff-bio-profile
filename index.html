@@ -522,7 +522,7 @@
       <div class="tray" id="stickerTray">
         <span class="tray-label">Tempel stiker:</span>
         <span id="trayBtns" style="display:contents"></span>
-        <button class="btn small clear-stickers" id="clearStickers" type="button">Copot semua</button>
+        <button class="btn small clear-stickers" id="clearStickers" type="button" title="Hanya menyembunyikan stiker di browser ini">Sembunyikan semua</button>
       </div>
       <ul class="achievements" id="achievements" aria-label="Pencapaian tarikan kartu"></ul>
     </div>
@@ -614,6 +614,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -757,7 +758,11 @@
     });
   }
 
-  /* peel-and-stick stickers for the card front */
+  /* peel-and-stick stickers: a shared wall backed by Supabase.
+     Public visitors may SELECT and INSERT only (RLS), never UPDATE/DELETE,
+     so hiding or dragging a sticker is a per-browser preference kept in
+     localStorage. If the network fails, stickers fall back to this
+     browser's storage and are uploaded once the wall is reachable again. */
   var stickerDefs=[
     {id:'bintang',label:'Stiker bintang',color:'#e9b44c',
      svg:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>'},
@@ -774,31 +779,125 @@
     return '<svg viewBox="0 0 24 24" fill="'+def.color+'" stroke="#fffdf7" '+
       'stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">'+def.svg+'</svg>';
   }
+  function defById(id){
+    var found=null;
+    stickerDefs.forEach(function(d){if(d.id===id)found=d;});
+    return found;
+  }
+  function round1(v){return Math.round(v*10)/10;}
+
+  var SUPABASE_URL='https://sxijdofqswcpejplzwwa.supabase.co';
+  /* publishable (browser) key: safe to embed, access is limited by RLS */
+  var SUPABASE_KEY='sb_publishable_9EBqvPkEN5BoNnf9zMtj2A_Ddgh2NzS';
+  var MAX_VISIBLE_STICKERS=36;
+  var STICKER_KEY='raff-bio-stickers-v1';
+  var HIDDEN_KEY='raff-bio-stickers-hidden-v1';
+  var POS_KEY='raff-bio-stickers-pos-v1';
+
   var placedStickers=[],frontFace=document.querySelector('.face.front');
   var clearStickersBtn=document.getElementById('clearStickers');
+  var knownRemoteIds={},hiddenIds=[],hiddenSet={},posOverrides={};
+  var remoteReady=false,bufferedRemoteRows=[];
+  var realtimeOk=false,pollingTimer=null,migrating=false;
+  var ownPlacements=0,lastPlacedAt=0;
+  var hideToastShown=false,offlineToastShown=false,sharedToastShown=false;
+
+  function lsGet(key){try{return localStorage.getItem(key);}catch(err){return null;}}
+  function lsSet(key,val){try{localStorage.setItem(key,val);}catch(err){}}
+  (function loadLocalPrefs(){
+    try{
+      var h=JSON.parse(lsGet(HIDDEN_KEY)||'[]');
+      if(Array.isArray(h))h.forEach(function(id){
+        if(typeof id==='string'&&!hiddenSet[id]){hiddenSet[id]=true;hiddenIds.push(id);}
+      });
+    }catch(err){/* fresh browser */}
+    try{
+      var p=JSON.parse(lsGet(POS_KEY)||'{}');
+      if(p&&typeof p==='object'&&!Array.isArray(p))posOverrides=p;
+    }catch(err){/* fresh browser */}
+  })();
+  function saveHidden(){
+    hiddenIds=hiddenIds.slice(-300);
+    lsSet(HIDDEN_KEY,JSON.stringify(hiddenIds));
+  }
+  function markHidden(id){
+    if(id&&!hiddenSet[id]){hiddenSet[id]=true;hiddenIds.push(id);saveHidden();}
+  }
+  function savePosOverrides(){
+    var keys=Object.keys(posOverrides);
+    while(keys.length>300)delete posOverrides[keys.shift()];
+    lsSet(POS_KEY,JSON.stringify(posOverrides));
+  }
   function refreshStickerUI(){
     clearStickersBtn.classList.toggle('show',placedStickers.length>0);
   }
-  function addSticker(def){
-    if(placedStickers.length>=14){
-      toast('Kartunya sudah <b>penuh stiker</b>. Copot dulu sebagian ya.');
-      return;
+  function refreshZOrder(){
+    placedStickers.slice().sort(function(a,b){return a.createdAt-b.createdAt;})
+      .forEach(function(item,i){item.el.style.zIndex=String(4+i);});
+  }
+  function trimVisibleStickers(){
+    while(placedStickers.length>MAX_VISIBLE_STICKERS){
+      var candidates=placedStickers.filter(function(p){return !p.pending;});
+      if(!candidates.length)break;
+      candidates.sort(function(a,b){return a.createdAt-b.createdAt;});
+      var oldest=candidates[0];
+      oldest.el.remove();
+      placedStickers=placedStickers.filter(function(p){return p!==oldest;});
     }
+    refreshStickerUI();refreshZOrder();
+  }
+  /* stickers that only exist in this browser (offline fallback) */
+  function saveLocalStickers(){
+    lsSet(STICKER_KEY,JSON.stringify(
+      placedStickers.filter(function(p){return p.localOnly;}).map(function(p){
+        return {id:p.def.id,x:round1(p.x),y:round1(p.y),rot:p.rot};
+      })));
+  }
+  function readLegacyStickers(){
+    var saved=null,entries=[];
+    try{saved=JSON.parse(lsGet(STICKER_KEY)||'null');}catch(err){saved=null;}
+    if(!Array.isArray(saved))return entries;
+    saved.forEach(function(entry){
+      if(!entry||typeof entry!=='object')return;
+      var def=defById(entry.id);
+      var x=Number(entry.x),y=Number(entry.y),rot=Number(entry.rot);
+      if(!def||!isFinite(x)||!isFinite(y))return;
+      entries.push({def:def,x:clamp(x,4,96),y:clamp(y,4,96),
+        rot:isFinite(rot)?clamp(rot,-45,45):0});
+    });
+    return entries;
+  }
+
+  function addSticker(def,opts){
+    opts=opts||{};
     var el=document.createElement('div');
     el.className='sticker';el.tabIndex=0;el.setAttribute('role','button');
-    el.setAttribute('aria-label',def.label+' di kartu. Seret untuk memindah, klik dua kali atau tekan Delete untuk mencopot.');
+    el.setAttribute('aria-label',def.label+' di kartu. Seret untuk memindah di layarmu, klik dua kali atau tekan Delete untuk menyembunyikan dari browser ini.');
     el.innerHTML=stickerSVG(def);
+    var x=opts.x!==undefined?opts.x:18+Math.random()*58;
+    var y=opts.y!==undefined?opts.y:12+Math.random()*62;
+    var rot=opts.rot!==undefined?opts.rot:Math.round(Math.random()*28-14);
+    if(opts.remoteId&&posOverrides[opts.remoteId]){
+      var ov=posOverrides[opts.remoteId];
+      if(isFinite(Number(ov.x)))x=Number(ov.x);
+      if(isFinite(Number(ov.y)))y=Number(ov.y);
+    }
     var item={def:def,el:el,
-      x:18+Math.random()*58,y:12+Math.random()*62,
-      rot:Math.round(Math.random()*28-14)};
+      x:clamp(x,4,96),y:clamp(y,4,96),rot:clamp(rot,-45,45),
+      remoteId:opts.remoteId||null,localOnly:!!opts.localOnly,
+      pending:!!opts.pending,createdAt:opts.createdAt||Date.now(),
+      placedAt:Date.now(),hiddenWhilePending:false,draggedWhilePending:false};
     el.style.left='calc('+item.x+'% - 27px)';
     el.style.top='calc('+item.y+'% - 27px)';
     el.style.transform='rotate('+item.rot+'deg)';
+    if(opts.stagger!==undefined){
+      el.style.animationDelay=(opts.stagger*70)+'ms';
+      el.style.animationFillMode='backwards';
+    }
     frontFace.appendChild(el);
-    placedStickers.push(item);refreshStickerUI();
-    s.vx+=(Math.random()*2-1)*1.6;
-    if(placedStickers.length===1)
-      toast('Stiker nempel! <b>Seret</b> buat mindahin, klik dua kali buat copot.');
+    placedStickers.push(item);
+    refreshStickerUI();refreshZOrder();
+
     var sdrag=null;
     el.addEventListener('pointerdown',function(e){
       e.stopPropagation();e.preventDefault();
@@ -814,33 +913,314 @@
       el.style.top='calc('+item.y+'% - 27px)';
     });
     function endStickerDrag(e){
-      if(sdrag&&e.pointerId===sdrag.id)sdrag=null;
+      if(!sdrag||e.pointerId!==sdrag.id)return;
+      sdrag=null;
+      /* no UPDATE permission: a dragged position is kept for this browser */
+      if(item.remoteId){
+        posOverrides[item.remoteId]={x:round1(item.x),y:round1(item.y)};
+        savePosOverrides();
+      }else if(item.pending){
+        item.draggedWhilePending=true;
+      }else if(item.localOnly){
+        saveLocalStickers();
+      }
     }
     el.addEventListener('pointerup',endStickerDrag);
     el.addEventListener('pointercancel',endStickerDrag);
-    function removeSticker(){
-      el.remove();
-      placedStickers=placedStickers.filter(function(p){return p!==item;});
-      refreshStickerUI();
-    }
-    el.addEventListener('dblclick',function(e){e.stopPropagation();removeSticker();});
+    el.addEventListener('dblclick',function(e){e.stopPropagation();hideSticker(item);});
     el.addEventListener('keydown',function(e){
-      if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSticker();}
+      if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();hideSticker(item);}
+    });
+    return item;
+  }
+
+  /* no DELETE permission: hiding only affects this browser */
+  function hideSticker(item,quiet){
+    item.el.remove();
+    placedStickers=placedStickers.filter(function(p){return p!==item;});
+    refreshStickerUI();
+    if(item.remoteId){
+      markHidden(item.remoteId);
+      if(posOverrides[item.remoteId]){
+        delete posOverrides[item.remoteId];savePosOverrides();
+      }
+    }else if(item.pending){
+      item.hiddenWhilePending=true;
+    }else if(item.localOnly){
+      saveLocalStickers();
+    }
+    if(!quiet&&!hideToastShown){
+      hideToastShown=true;
+      toast('Stiker disembunyikan <b>di browser ini saja</b> — pengunjung lain masih bisa melihatnya.');
+    }
+  }
+
+  function supabaseFetch(path,options){
+    options=options||{};
+    var headers={apikey:SUPABASE_KEY,
+      Authorization:'Bearer '+SUPABASE_KEY};
+    if(options.headers){
+      Object.keys(options.headers).forEach(function(k){
+        headers[k]=options.headers[k];
+      });
+    }
+    options.headers=headers;
+    if(window.AbortController){
+      var ctrl=new AbortController();
+      options.signal=ctrl.signal;
+      setTimeout(function(){ctrl.abort();},9000);
+    }
+    return fetch(SUPABASE_URL+path,options).then(function(res){
+      if(!res.ok)throw new Error('supabase '+res.status);
+      return res.json();
     });
   }
+  function fetchRemoteRows(){
+    return supabaseFetch('/rest/v1/stickers?select=id,sticker,x,y,rotation,created_at'+
+      '&order=created_at.desc&limit=80');
+  }
+  function insertRemoteRows(rows){
+    return supabaseFetch('/rest/v1/stickers',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',
+        Prefer:'return=representation'},
+      body:JSON.stringify(rows)
+    });
+  }
+  function rowToOpts(row){
+    var def=defById(row.sticker);
+    var x=Number(row.x),y=Number(row.y),rot=Number(row.rotation);
+    if(!def||!isFinite(x)||!isFinite(y))return null;
+    return {def:def,x:x,y:y,rot:isFinite(rot)?rot:0,
+      createdAt:Date.parse(row.created_at)||Date.now()};
+  }
+  function assignRemoteId(item,id,createdAt){
+    /* drop a duplicate element if the realtime echo already rendered one */
+    placedStickers.slice().forEach(function(other){
+      if(other!==item&&other.remoteId===id){
+        other.el.remove();
+        placedStickers=placedStickers.filter(function(p){return p!==other;});
+      }
+    });
+    item.remoteId=id;item.pending=false;item.localOnly=false;
+    if(createdAt)item.createdAt=createdAt;
+    knownRemoteIds[id]=true;
+    if(item.hiddenWhilePending)markHidden(id);
+    if(item.draggedWhilePending){
+      posOverrides[id]={x:round1(item.x),y:round1(item.y)};
+      savePosOverrides();
+    }
+    refreshStickerUI();refreshZOrder();
+  }
+  function addRemoteRow(row,stagger){
+    if(!row||!row.id)return null;
+    var id=String(row.id);
+    if(knownRemoteIds[id]||hiddenSet[id]){knownRemoteIds[id]=true;return null;}
+    var opts=rowToOpts(row);
+    if(!opts){knownRemoteIds[id]=true;return null;}
+    /* adopt our own optimistic sticker instead of rendering the echo twice */
+    var pending=null;
+    placedStickers.forEach(function(item){
+      if(pending||!item.pending||item.remoteId)return;
+      if(item.def.id!==opts.def.id)return;
+      if(Date.now()-item.placedAt>20000)return;
+      var close=Math.abs(item.x-opts.x)<0.6&&Math.abs(item.y-opts.y)<0.6&&
+        Math.abs(item.rot-opts.rot)<0.6;
+      if(close||item.draggedWhilePending)pending=item;
+    });
+    knownRemoteIds[id]=true;
+    if(pending){assignRemoteId(pending,id,opts.createdAt);return pending;}
+    var item=addSticker(opts.def,{x:opts.x,y:opts.y,rot:opts.rot,
+      remoteId:id,createdAt:opts.createdAt,stagger:stagger});
+    trimVisibleStickers();
+    return item;
+  }
+  function mergeRemoteRows(rows){
+    if(!Array.isArray(rows))return;
+    var fresh=[];
+    rows.forEach(function(row){
+      if(!row||!row.id)return;
+      var id=String(row.id);
+      if(knownRemoteIds[id])return;
+      if(hiddenSet[id]){knownRemoteIds[id]=true;return;}
+      fresh.push(row);
+    });
+    /* rows arrive newest-first: keep the newest wall-full, skip the rest */
+    fresh.slice(MAX_VISIBLE_STICKERS).forEach(function(row){
+      knownRemoteIds[String(row.id)]=true;
+    });
+    fresh.slice(0,MAX_VISIBLE_STICKERS).reverse()
+      .forEach(function(row,i){addRemoteRow(row,i);});
+    trimVisibleStickers();
+  }
+  function flushBufferedRows(){
+    var rows=bufferedRemoteRows;
+    bufferedRemoteRows=[];
+    rows.forEach(function(row){addRemoteRow(row);});
+  }
+  /* upload stickers that only exist in this browser (older version or
+     placed while offline) so everyone can see them too */
+  function migrateLocalStickers(){
+    if(migrating)return;
+    var localItems=placedStickers.filter(function(p){return p.localOnly;});
+    var legacy=localItems.length?[]:readLegacyStickers();
+    if(!localItems.length&&!legacy.length)return;
+    migrating=true;
+    var source=localItems.length?localItems:legacy;
+    var rows=source.map(function(p){
+      return {sticker:p.def.id,x:round1(p.x),y:round1(p.y),rotation:p.rot};
+    });
+    insertRemoteRows(rows).then(function(returned){
+      migrating=false;
+      if(!Array.isArray(returned))returned=[];
+      if(localItems.length){
+        returned.forEach(function(row){
+          var opts=row&&row.id?rowToOpts(row):null;
+          if(!opts)return;
+          var match=null;
+          localItems.forEach(function(item){
+            if(match||item.remoteId||item.def.id!==opts.def.id)return;
+            if(Math.abs(item.x-opts.x)<0.6&&Math.abs(item.y-opts.y)<0.6)
+              match=item;
+          });
+          if(match)assignRemoteId(match,String(row.id),opts.createdAt);
+          else knownRemoteIds[String(row.id)]=true;
+        });
+        saveLocalStickers();
+      }else{
+        returned.forEach(function(row){addRemoteRow(row);});
+        lsSet(STICKER_KEY,'[]');
+      }
+      if(returned.length)
+        toast('Stiker dari browser ini sudah <b>dipindah ke dinding bersama</b> — sekarang semua pengunjung bisa lihat.');
+    }).catch(function(){
+      migrating=false; /* stays local; retried on the next poll */
+    });
+  }
+
+  function placeSticker(def){
+    var now=Date.now();
+    if(now-lastPlacedAt<700)return;
+    if(ownPlacements>=14){
+      toast('Sudah <b>14 stiker</b> darimu di sesi ini — kasih ruang buat pengunjung lain ya.');
+      return;
+    }
+    lastPlacedAt=now;ownPlacements++;
+    var item=addSticker(def,{pending:true});
+    trimVisibleStickers();
+    if(typeof s!=='undefined'&&s)s.vx+=(Math.random()*2-1)*1.6;
+    insertRemoteRows([{sticker:def.id,x:round1(item.x),y:round1(item.y),
+      rotation:item.rot}])
+    .then(function(rows){
+      var row=Array.isArray(rows)?rows[0]:null;
+      if(row&&row.id){
+        if(item.remoteId!==String(row.id))
+          assignRemoteId(item,String(row.id),
+            Date.parse(row.created_at)||item.createdAt);
+      }else{
+        item.pending=false;item.localOnly=true;saveLocalStickers();
+      }
+      if(!sharedToastShown&&ownPlacements===1&&item.remoteId){
+        sharedToastShown=true;
+        toast('Stiker nempel di <b>dinding bersama</b> — semua pengunjung bisa lihat dan di-refresh nggak hilang. Seret buat mindahin di layarmu, klik dua kali buat menyembunyikan di browser ini.');
+      }
+    })
+    .catch(function(){
+      if(item.remoteId)return; /* realtime echo proved it landed */
+      item.pending=false;item.localOnly=true;saveLocalStickers();
+      if(!offlineToastShown){
+        offlineToastShown=true;
+        toast('Stikernya nempel, tapi lagi <b>nggak bisa dikirim</b> ke dinding bersama — tersimpan di browser ini dulu, nanti dicoba lagi.');
+      }
+    });
+  }
+
   var trayBtns=document.getElementById('trayBtns');
   stickerDefs.forEach(function(def){
     var b=document.createElement('button');
     b.type='button';b.className='tray-btn';
     b.setAttribute('aria-label','Tempel '+def.label.toLowerCase()+' ke kartu');
     b.innerHTML=stickerSVG(def);
-    b.addEventListener('click',function(){addSticker(def);});
+    b.addEventListener('click',function(){placeSticker(def);});
     trayBtns.appendChild(b);
   });
   clearStickersBtn.addEventListener('click',function(){
-    placedStickers.forEach(function(p){p.el.remove();});
-    placedStickers=[];refreshStickerUI();
+    placedStickers.slice().forEach(function(item){hideSticker(item,true);});
+    hideToastShown=true;
+    toast('Semua stiker disembunyikan <b>di browser ini saja</b> — pengunjung lain masih bisa melihatnya.');
   });
+
+  /* realtime first, polling as the fallback */
+  function startPolling(){
+    if(pollingTimer)return;
+    pollingTimer=setInterval(pollRemote,15000);
+  }
+  function stopPolling(){
+    if(pollingTimer){clearInterval(pollingTimer);pollingTimer=null;}
+  }
+  function pollRemote(){
+    if(document.hidden)return;
+    fetchRemoteRows().then(function(rows){
+      remoteReady=true;
+      mergeRemoteRows(rows);
+      flushBufferedRows();
+      migrateLocalStickers();
+      if(realtimeOk)stopPolling();
+    }).catch(function(){/* keep polling */});
+  }
+  function startRealtime(){
+    if(!(window.supabase&&window.supabase.createClient)){
+      startPolling();return;
+    }
+    try{
+      var client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      client.channel('raff-stickers-wall')
+        .on('postgres_changes',
+          {event:'INSERT',schema:'public',table:'stickers'},
+          function(payload){
+            var row=payload&&payload.new;
+            if(!remoteReady){bufferedRemoteRows.push(row);return;}
+            var item=addRemoteRow(row);
+            if(item&&typeof s!=='undefined'&&s)
+              s.vx+=(Math.random()*2-1)*1.2;
+          })
+        .subscribe(function(status){
+          if(status==='SUBSCRIBED'){
+            realtimeOk=true;stopPolling();
+          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||
+                   status==='CLOSED'){
+            realtimeOk=false;startPolling();
+          }
+        });
+      setTimeout(function(){if(!realtimeOk)startPolling();},10000);
+    }catch(err){
+      startPolling();
+    }
+  }
+  function initStickers(){
+    startRealtime();
+    fetchRemoteRows().then(function(rows){
+      remoteReady=true;
+      mergeRemoteRows(rows);
+      flushBufferedRows();
+      migrateLocalStickers();
+    }).catch(function(){
+      remoteReady=true;
+      flushBufferedRows();
+      readLegacyStickers().slice(0,MAX_VISIBLE_STICKERS)
+        .forEach(function(entry,i){
+          addSticker(entry.def,{x:entry.x,y:entry.y,rot:entry.rot,
+            localOnly:true,stagger:i,createdAt:Date.now()-(100-i)});
+        });
+      trimVisibleStickers();
+      startPolling();
+      if(!offlineToastShown){
+        offlineToastShown=true;
+        toast('Dinding stiker bersama lagi <b>nggak bisa dimuat</b> — menampilkan stiker di browser ini dulu.');
+      }
+    });
+  }
+  initStickers();
 
   /* secret code R-A-F-F (or tap "Edisi terbatas" 4x) -> gold edition */
   var secretBuf='',secretTaps=0,secretTapTimer=null;

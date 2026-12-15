@@ -11,7 +11,7 @@ Halaman bio profile interaktif berbentuk name tag berlanyard. Kartunya bisa dita
 - **Achievement tarikan** — 5× Pemanasan, 10× Atlet Tarik Kartu, 18× Legenda Lanyard.
 - **Mode anti-gravitasi** — kartu melayang-layang sendiri.
 - **Suara pegas "boing"** — bunyi pas kartu dilepas, bisa dimatikan.
-- **Stiker tempel** — tempel stiker di kartu, seret sesukanya, copot lagi kalau bosan.
+- **Stiker tempel bersama** — tempel stiker di kartu dan stikernya tersimpan di Supabase, jadi tetap ada setelah refresh dan bisa dilihat semua pengunjung secara realtime. Publik hanya bisa melihat dan menambah stiker, tidak bisa menghapus punya orang lain.
 - **Kode rahasia** — ketik R-A-F-F (atau tap "Edisi terbatas" 4× di HP) buat Edisi Emas.
 - **Unduh kartu PNG** — wallpaper 1080×1920, stiker yang nempel ikut tergambar.
 - **Buku tamu iseng** — tinggalkan stempel kunjungan.
@@ -27,7 +27,7 @@ Cukup buka `index.html` di browser. Tidak perlu build, tidak perlu server — se
 
 ## Teknologi
 
-HTML, CSS, dan JavaScript murni dalam satu file `index.html`, termasuk foto yang sudah tertanam di dalamnya.
+HTML, CSS, dan JavaScript murni dalam satu file `index.html`, termasuk foto yang sudah tertanam di dalamnya. Stiker bersama disimpan di Supabase (tabel `stickers`, skemanya ada di `supabase-stickers.sql`) dengan Row Level Security: publik hanya boleh membaca dan menambah.
 
 ---
 
