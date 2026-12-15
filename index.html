@@ -7,6 +7,19 @@
 <script>document.documentElement.dataset.mode="dark";</script>
 <link rel="icon" href="data:," />
 <title>Bio Profile — Raff</title>
+<meta name="description" content="Name tag Raff yang bisa ditarik-tarik. Awas, sekali tarik susah berhenti — sekalian tempel stiker di buku tamunya!" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Raff — Name Tag yang Bisa Ditarik" />
+<meta property="og:description" content="Name tag Raff yang bisa ditarik-tarik. Awas, sekali tarik susah berhenti — sekalian tempel stiker di buku tamunya!" />
+<meta property="og:url" content="https://raff-bio-profile.vercel.app/" />
+<meta property="og:image" content="https://raff-bio-profile.vercel.app/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Name tag Raff tergantung di tali lanyard, siap ditarik" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Raff — Name Tag yang Bisa Ditarik" />
+<meta name="twitter:description" content="Name tag Raff yang bisa ditarik-tarik. Awas, sekali tarik susah berhenti — sekalian tempel stiker di buku tamunya!" />
+<meta name="twitter:image" content="https://raff-bio-profile.vercel.app/og-image.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,500;1,6..72,600&display=swap" rel="stylesheet">
@@ -225,14 +238,7 @@
     text-transform:uppercase;line-height:1.65}
   .qr .qrcap b{color:var(--accent);transition:color .35s}
 
-  /* stickers on the card */
-  .sticker{position:absolute;z-index:4;width:54px;height:54px;cursor:grab;touch-action:none;
-    filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));outline:none;
-    animation:sticker-pop .35s cubic-bezier(.22,1,.36,1)}
-  .sticker:active{cursor:grabbing}
-  .sticker:focus-visible{outline:2px dashed var(--accent);outline-offset:3px;border-radius:12px}
-  .sticker svg{width:100%;height:100%;display:block;pointer-events:none}
-  @keyframes sticker-pop{from{scale:.2}60%{scale:1.18}to{scale:1}}
+  @keyframes sticker-pop{from{scale:.2}60%{scale:1.18}to{scale:1}}60%{scale:1.18}to{scale:1}}
 
   /* toast */
   .toast{position:absolute;z-index:9;left:50%;top:74px;transform:translate(-50%,-14px);
@@ -277,17 +283,12 @@
   .btn.small svg{width:15px;height:15px}
   .btn[aria-pressed="true"].toggle{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   a.btn{text-decoration:none}
-  .tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
-  .tray .tray-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted)}
   .tray-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
     background:color-mix(in srgb,var(--bg) 72%,transparent);display:grid;place-items:center;
     backdrop-filter:blur(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
   .tray-btn:hover{transform:translateY(-2px) rotate(-4deg)}
   .tray-btn:active{transform:scale(.92)}
   .tray-btn svg{width:27px;height:27px;display:block}
-  .tray .clear-stickers{display:none}
-  .tray .clear-stickers.show{display:inline-flex}
   .achievements{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;list-style:none;margin:0;padding:0}
   .achievements li{display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--line);
     border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--muted);
@@ -347,6 +348,39 @@
   .stamp .when{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:10px;
     letter-spacing:.13em;text-transform:uppercase;color:var(--accent);transition:color .35s}
   .stamp.fresh{animation:sticker-pop .45s cubic-bezier(.22,1,.36,1)}
+  /* shared sticker wall inside the guestbook */
+  .gb-stickers{margin-top:clamp(44px,6vw,64px)}
+  .gb-stickers h3{margin:0;font-family:"Bricolage Grotesque",sans-serif;
+    font-size:clamp(24px,3.6vw,32px);letter-spacing:-.01em}
+  .gb-stickers h3 em{font-family:"Newsreader",serif;font-weight:600;color:var(--accent);transition:color .35s}
+  .gb-stickers>p{margin:12px 0 0;max-width:62ch;color:var(--muted);line-height:1.7;font-size:15.5px}
+  .gb-stickers>p strong{color:var(--ink)}
+  .gb-sticker-tray{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .gb-sticker-tray .tray-label{font-family:"IBM Plex Mono",monospace;font-size:11px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .gb-tray-btn[aria-pressed="true"]{border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 16%,transparent);
+    box-shadow:0 0 0 1.5px var(--accent)}
+  .gb-board{position:relative;margin-top:16px;min-height:340px;border-radius:20px;
+    border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);
+    background:
+      radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1px,transparent 1.2px),
+      color-mix(in srgb,var(--accent) 5%,transparent);
+    background-size:24px 24px,auto;
+    overflow:hidden;cursor:crosshair;touch-action:manipulation;outline:none;
+    transition:border-color .35s,background .35s}
+  .gb-board:focus-visible{outline:2px dashed var(--accent);outline-offset:5px}
+  @media(max-width:640px){.gb-board{min-height:300px}}
+  .gb-board-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;
+    padding:24px;text-align:center;pointer-events:none;
+    font-family:"Newsreader",serif;font-style:italic;font-weight:600;
+    font-size:clamp(20px,3.4vw,26px);color:var(--muted)}
+  .gb-sticker{position:absolute;width:52px;height:52px;pointer-events:none;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));
+    animation:sticker-pop .35s cubic-bezier(.22,1,.36,1)}
+  .gb-sticker svg{width:100%;height:100%;display:block}
+  .gb-status{margin:12px 0 0;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   footer{max-width:1120px;margin:0 auto;padding:26px clamp(20px,5vw,48px) 46px;
     display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
     font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;
@@ -355,7 +389,7 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     body,.face,.btn,.swatch,.row,.stat .fill,.mode-btn,.toast,.tray-btn{transition:none}
-    .sticker,.stamp.fresh{animation:none}
+    .gb-sticker,.stamp.fresh{animation:none}
   }
   @media print{
     .topbar,.controls,.side-note,.bigword,#lanyard,.bio,footer,.toast{display:none!important}
@@ -501,14 +535,6 @@
       </span>
     </div>
     <div class="btnrow">
-      <button class="btn small toggle" id="gravityBtn" type="button" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
-        Anti-gravitasi
-      </button>
-      <button class="btn small toggle" id="soundBtn" type="button" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-        <span id="soundLabel">Suara boing: nyala</span>
-      </button>
       <button class="btn small" id="downloadBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
         Unduh kartu PNG
@@ -519,11 +545,6 @@
       </a>
     </div>
     <div class="playrow">
-      <div class="tray" id="stickerTray">
-        <span class="tray-label">Tempel stiker:</span>
-        <span id="trayBtns" style="display:contents"></span>
-        <button class="btn small clear-stickers" id="clearStickers" type="button" title="Hanya menyembunyikan stiker di browser ini">Sembunyikan semua</button>
-      </div>
       <ul class="achievements" id="achievements" aria-label="Pencapaian tarikan kartu"></ul>
     </div>
   </div>
@@ -604,6 +625,23 @@
         <div class="when">Tuan rumah · selalu di sini</div>
       </article>
     </div>
+
+    <div class="gb-stickers">
+      <h3>Dinding stiker <em>tamu.</em></h3>
+      <p>Kalau yang ini dinding <strong>bersama</strong>: pilih stiker, lalu
+        ketuk dindingnya buat menempel. Stiker yang nempel di sini dilihat
+        semua pengunjung dan tetap ada setelah refresh.</p>
+      <div class="gb-sticker-tray" role="group" aria-label="Pilih stiker untuk dinding buku tamu">
+        <span class="tray-label">Pilih stiker:</span>
+        <span id="gbTrayBtns" style="display:contents"></span>
+        <button class="btn small" id="gbPlaceBtn" type="button">Tempelkan</button>
+      </div>
+      <div class="gb-board" id="gbBoard" tabindex="0" role="button"
+           aria-label="Dinding stiker buku tamu. Ketuk untuk menempel stiker terpilih di posisi itu, atau tekan Enter untuk menempel di posisi acak. Stiker di dinding ini dilihat semua pengunjung.">
+        <p class="gb-board-empty" id="gbBoardEmpty">Memuat stiker tamu…</p>
+      </div>
+      <p class="gb-status" id="gbStickerStatus" aria-live="polite"></p>
+    </div>
   </section>
 </main>
 
@@ -614,7 +652,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -671,10 +709,11 @@
     }
   })();
 
-  /* spring "boing" sound, synthesized, mutable */
-  var soundOn=true,audioCtx=null;
+  /* spring "boing" sound, synthesized, always on. Browsers only allow
+     audio after the first user interaction, and every boing/chime here is
+     triggered by one (drag release, button, key), so it just works. */
+  var audioCtx=null;
   function boing(strength){
-    if(!soundOn)return;
     try{
       if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
@@ -696,7 +735,6 @@
     }catch(err){/* audio unavailable, stay silent */}
   }
   function chime(){
-    if(!soundOn)return;
     try{
       if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')audioCtx.resume();
@@ -712,28 +750,9 @@
       });
     }catch(err){/* silent */}
   }
-  var soundBtn=document.getElementById('soundBtn');
-  soundBtn.addEventListener('click',function(){
-    soundOn=!soundOn;
-    soundBtn.setAttribute('aria-pressed',soundOn?'true':'false');
-    document.getElementById('soundLabel').textContent=
-      'Suara boing: '+(soundOn?'nyala':'mati');
-    if(soundOn)boing(.6);
-  });
 
-  /* anti-gravity / wind mode */
-  var antiGrav=false;
-  var gravityBtn=document.getElementById('gravityBtn');
-  gravityBtn.addEventListener('click',function(){
-    antiGrav=!antiGrav;
-    gravityBtn.setAttribute('aria-pressed',antiGrav?'true':'false');
-    if(antiGrav){
-      s.vy-=3;s.vx+=(Math.random()*2-1)*4;
-      toast('Anti-gravitasi <b>nyala</b> — kartunya melayang-layang');
-    }else{
-      toast('Gravitasi balik lagi. Kartunya <b>jatuh</b> dengan sopan.');
-    }
-  });
+  /* anti-gravity / wind mode: always on, the card floats from the start */
+  var antiGrav=true;
 
   /* pull achievements */
   var achievements=[
@@ -758,11 +777,10 @@
     });
   }
 
-  /* peel-and-stick stickers: a shared wall backed by Supabase.
-     Public visitors may SELECT and INSERT only (RLS), never UPDATE/DELETE,
-     so hiding or dragging a sticker is a per-browser preference kept in
-     localStorage. If the network fails, stickers fall back to this
-     browser's storage and are uploaded once the wall is reachable again. */
+  /* Stickers live in the guestbook only: a shared wall backed by
+     Supabase, visible to every visitor. Public visitors may SELECT and
+     INSERT only (RLS), never UPDATE/DELETE, so there is no delete
+     button for shared stickers. The card itself carries no stickers. */
   var stickerDefs=[
     {id:'bintang',label:'Stiker bintang',color:'#e9b44c',
      svg:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>'},
@@ -785,174 +803,88 @@
     return found;
   }
   function round1(v){return Math.round(v*10)/10;}
+  /* drop leftovers from the old card-sticker versions: the card no
+     longer carries stickers at all */
+  try{
+    localStorage.removeItem('raff-bio-stickers-v1');
+    localStorage.removeItem('raff-bio-stickers-hidden-v1');
+    localStorage.removeItem('raff-bio-stickers-pos-v1');
+  }catch(err){/* storage unavailable */}
 
+  /* ---------- shared sticker wall in the guestbook (Supabase) ---------- */
   var SUPABASE_URL='https://sxijdofqswcpejplzwwa.supabase.co';
   /* publishable (browser) key: safe to embed, access is limited by RLS */
   var SUPABASE_KEY='sb_publishable_9EBqvPkEN5BoNnf9zMtj2A_Ddgh2NzS';
-  var MAX_VISIBLE_STICKERS=36;
-  var STICKER_KEY='raff-bio-stickers-v1';
-  var HIDDEN_KEY='raff-bio-stickers-hidden-v1';
-  var POS_KEY='raff-bio-stickers-pos-v1';
+  var MAX_SHARED_STICKERS=48;
+  var gbBoard=document.getElementById('gbBoard'),
+      gbBoardEmpty=document.getElementById('gbBoardEmpty'),
+      gbStickerStatus=document.getElementById('gbStickerStatus');
+  var sharedStickers=[],knownSharedIds={};
+  var selectedDef=stickerDefs[0];
+  var sharedReady=false,sharedLoadFailed=false,bufferedSharedRows=[];
+  var realtimeOk=false,pollingTimer=null;
+  var ownSharedPlacements=0,lastSharedPlacedAt=0,sharedToastShown=false;
 
-  var placedStickers=[],frontFace=document.querySelector('.face.front');
-  var clearStickersBtn=document.getElementById('clearStickers');
-  var knownRemoteIds={},hiddenIds=[],hiddenSet={},posOverrides={};
-  var remoteReady=false,bufferedRemoteRows=[];
-  var realtimeOk=false,pollingTimer=null,migrating=false;
-  var ownPlacements=0,lastPlacedAt=0;
-  var hideToastShown=false,offlineToastShown=false,sharedToastShown=false;
-
-  function lsGet(key){try{return localStorage.getItem(key);}catch(err){return null;}}
-  function lsSet(key,val){try{localStorage.setItem(key,val);}catch(err){}}
-  (function loadLocalPrefs(){
-    try{
-      var h=JSON.parse(lsGet(HIDDEN_KEY)||'[]');
-      if(Array.isArray(h))h.forEach(function(id){
-        if(typeof id==='string'&&!hiddenSet[id]){hiddenSet[id]=true;hiddenIds.push(id);}
-      });
-    }catch(err){/* fresh browser */}
-    try{
-      var p=JSON.parse(lsGet(POS_KEY)||'{}');
-      if(p&&typeof p==='object'&&!Array.isArray(p))posOverrides=p;
-    }catch(err){/* fresh browser */}
-  })();
-  function saveHidden(){
-    hiddenIds=hiddenIds.slice(-300);
-    lsSet(HIDDEN_KEY,JSON.stringify(hiddenIds));
+  function updateSharedStatus(){
+    gbBoardEmpty.style.display=sharedStickers.length?'none':'';
+    if(!sharedReady){
+      gbBoardEmpty.textContent='Memuat stiker tamu…';
+      gbStickerStatus.textContent='';
+    }else if(sharedStickers.length===0){
+      gbBoardEmpty.textContent=sharedLoadFailed?
+        'Dindingnya lagi nggak bisa dimuat — coba lagi sebentar.':
+        'Dindingnya masih kosong — tempel stiker pertama!';
+      gbStickerStatus.textContent=sharedLoadFailed?
+        'Stiker tamu belum bisa dimuat.':'Belum ada stiker tamu.';
+    }else{
+      gbStickerStatus.textContent=sharedStickers.length+
+        (sharedStickers.length>=MAX_SHARED_STICKERS?
+          ' stiker tamu terbaru nempel di dinding ini.':
+          ' stiker tamu nempel di dinding ini.');
+    }
   }
-  function markHidden(id){
-    if(id&&!hiddenSet[id]){hiddenSet[id]=true;hiddenIds.push(id);saveHidden();}
+  function refreshSharedZOrder(){
+    sharedStickers.slice().sort(function(a,b){return a.createdAt-b.createdAt;})
+      .forEach(function(item,i){item.el.style.zIndex=String(1+i);});
   }
-  function savePosOverrides(){
-    var keys=Object.keys(posOverrides);
-    while(keys.length>300)delete posOverrides[keys.shift()];
-    lsSet(POS_KEY,JSON.stringify(posOverrides));
-  }
-  function refreshStickerUI(){
-    clearStickersBtn.classList.toggle('show',placedStickers.length>0);
-  }
-  function refreshZOrder(){
-    placedStickers.slice().sort(function(a,b){return a.createdAt-b.createdAt;})
-      .forEach(function(item,i){item.el.style.zIndex=String(4+i);});
-  }
-  function trimVisibleStickers(){
-    while(placedStickers.length>MAX_VISIBLE_STICKERS){
-      var candidates=placedStickers.filter(function(p){return !p.pending;});
+  function trimSharedStickers(){
+    while(sharedStickers.length>MAX_SHARED_STICKERS){
+      var candidates=sharedStickers.filter(function(p){return !p.pending;});
       if(!candidates.length)break;
       candidates.sort(function(a,b){return a.createdAt-b.createdAt;});
       var oldest=candidates[0];
       oldest.el.remove();
-      placedStickers=placedStickers.filter(function(p){return p!==oldest;});
+      sharedStickers=sharedStickers.filter(function(p){return p!==oldest;});
     }
-    refreshStickerUI();refreshZOrder();
+    refreshSharedZOrder();updateSharedStatus();
   }
-  /* stickers that only exist in this browser (offline fallback) */
-  function saveLocalStickers(){
-    lsSet(STICKER_KEY,JSON.stringify(
-      placedStickers.filter(function(p){return p.localOnly;}).map(function(p){
-        return {id:p.def.id,x:round1(p.x),y:round1(p.y),rot:p.rot};
-      })));
-  }
-  function readLegacyStickers(){
-    var saved=null,entries=[];
-    try{saved=JSON.parse(lsGet(STICKER_KEY)||'null');}catch(err){saved=null;}
-    if(!Array.isArray(saved))return entries;
-    saved.forEach(function(entry){
-      if(!entry||typeof entry!=='object')return;
-      var def=defById(entry.id);
-      var x=Number(entry.x),y=Number(entry.y),rot=Number(entry.rot);
-      if(!def||!isFinite(x)||!isFinite(y))return;
-      entries.push({def:def,x:clamp(x,4,96),y:clamp(y,4,96),
-        rot:isFinite(rot)?clamp(rot,-45,45):0});
-    });
-    return entries;
-  }
-
-  function addSticker(def,opts){
+  function addSharedSticker(def,opts){
     opts=opts||{};
     var el=document.createElement('div');
-    el.className='sticker';el.tabIndex=0;el.setAttribute('role','button');
-    el.setAttribute('aria-label',def.label+' di kartu. Seret untuk memindah di layarmu, klik dua kali atau tekan Delete untuk menyembunyikan dari browser ini.');
+    el.className='gb-sticker';el.setAttribute('aria-hidden','true');
     el.innerHTML=stickerSVG(def);
-    var x=opts.x!==undefined?opts.x:18+Math.random()*58;
-    var y=opts.y!==undefined?opts.y:12+Math.random()*62;
-    var rot=opts.rot!==undefined?opts.rot:Math.round(Math.random()*28-14);
-    if(opts.remoteId&&posOverrides[opts.remoteId]){
-      var ov=posOverrides[opts.remoteId];
-      if(isFinite(Number(ov.x)))x=Number(ov.x);
-      if(isFinite(Number(ov.y)))y=Number(ov.y);
-    }
     var item={def:def,el:el,
-      x:clamp(x,4,96),y:clamp(y,4,96),rot:clamp(rot,-45,45),
-      remoteId:opts.remoteId||null,localOnly:!!opts.localOnly,
-      pending:!!opts.pending,createdAt:opts.createdAt||Date.now(),
-      placedAt:Date.now(),hiddenWhilePending:false,draggedWhilePending:false};
-    el.style.left='calc('+item.x+'% - 27px)';
-    el.style.top='calc('+item.y+'% - 27px)';
-    el.style.transform='rotate('+item.rot+'deg)';
+      x:clamp(opts.x!==undefined?opts.x:14+Math.random()*72,4,96),
+      y:clamp(opts.y!==undefined?opts.y:14+Math.random()*72,7,93),
+      rot:clamp(opts.rot!==undefined?opts.rot:Math.round(Math.random()*28-14),-45,45),
+      remoteId:opts.remoteId||null,pending:!!opts.pending,
+      createdAt:opts.createdAt||Date.now(),placedAt:Date.now()};
+    el.style.left=item.x+'%';
+    el.style.top=item.y+'%';
+    el.style.transform='translate(-50%,-50%) rotate('+item.rot+'deg)';
     if(opts.stagger!==undefined){
       el.style.animationDelay=(opts.stagger*70)+'ms';
       el.style.animationFillMode='backwards';
     }
-    frontFace.appendChild(el);
-    placedStickers.push(item);
-    refreshStickerUI();refreshZOrder();
-
-    var sdrag=null;
-    el.addEventListener('pointerdown',function(e){
-      e.stopPropagation();e.preventDefault();
-      sdrag={id:e.pointerId};
-      el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove',function(e){
-      if(!sdrag||e.pointerId!==sdrag.id)return;
-      var r=frontFace.getBoundingClientRect();
-      item.x=clamp((e.clientX-r.left)/r.width*100,4,96);
-      item.y=clamp((e.clientY-r.top)/r.height*100,4,96);
-      el.style.left='calc('+item.x+'% - 27px)';
-      el.style.top='calc('+item.y+'% - 27px)';
-    });
-    function endStickerDrag(e){
-      if(!sdrag||e.pointerId!==sdrag.id)return;
-      sdrag=null;
-      /* no UPDATE permission: a dragged position is kept for this browser */
-      if(item.remoteId){
-        posOverrides[item.remoteId]={x:round1(item.x),y:round1(item.y)};
-        savePosOverrides();
-      }else if(item.pending){
-        item.draggedWhilePending=true;
-      }else if(item.localOnly){
-        saveLocalStickers();
-      }
-    }
-    el.addEventListener('pointerup',endStickerDrag);
-    el.addEventListener('pointercancel',endStickerDrag);
-    el.addEventListener('dblclick',function(e){e.stopPropagation();hideSticker(item);});
-    el.addEventListener('keydown',function(e){
-      if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();hideSticker(item);}
-    });
+    gbBoard.appendChild(el);
+    sharedStickers.push(item);
+    trimSharedStickers();
     return item;
   }
-
-  /* no DELETE permission: hiding only affects this browser */
-  function hideSticker(item,quiet){
+  function removeSharedSticker(item){
     item.el.remove();
-    placedStickers=placedStickers.filter(function(p){return p!==item;});
-    refreshStickerUI();
-    if(item.remoteId){
-      markHidden(item.remoteId);
-      if(posOverrides[item.remoteId]){
-        delete posOverrides[item.remoteId];savePosOverrides();
-      }
-    }else if(item.pending){
-      item.hiddenWhilePending=true;
-    }else if(item.localOnly){
-      saveLocalStickers();
-    }
-    if(!quiet&&!hideToastShown){
-      hideToastShown=true;
-      toast('Stiker disembunyikan <b>di browser ini saja</b> — pengunjung lain masih bisa melihatnya.');
-    }
+    sharedStickers=sharedStickers.filter(function(p){return p!==item;});
+    refreshSharedZOrder();updateSharedStatus();
   }
 
   function supabaseFetch(path,options){
@@ -975,11 +907,11 @@
       return res.json();
     });
   }
-  function fetchRemoteRows(){
+  function fetchSharedRows(){
     return supabaseFetch('/rest/v1/stickers?select=id,sticker,x,y,rotation,created_at'+
       '&order=created_at.desc&limit=80');
   }
-  function insertRemoteRows(rows){
+  function insertSharedRows(rows){
     return supabaseFetch('/rest/v1/stickers',{
       method:'POST',
       headers:{'Content-Type':'application/json',
@@ -994,177 +926,142 @@
     return {def:def,x:x,y:y,rot:isFinite(rot)?rot:0,
       createdAt:Date.parse(row.created_at)||Date.now()};
   }
-  function assignRemoteId(item,id,createdAt){
+  function assignSharedId(item,id,createdAt){
     /* drop a duplicate element if the realtime echo already rendered one */
-    placedStickers.slice().forEach(function(other){
-      if(other!==item&&other.remoteId===id){
-        other.el.remove();
-        placedStickers=placedStickers.filter(function(p){return p!==other;});
-      }
+    sharedStickers.slice().forEach(function(other){
+      if(other!==item&&other.remoteId===id)removeSharedSticker(other);
     });
-    item.remoteId=id;item.pending=false;item.localOnly=false;
+    item.remoteId=id;item.pending=false;
     if(createdAt)item.createdAt=createdAt;
-    knownRemoteIds[id]=true;
-    if(item.hiddenWhilePending)markHidden(id);
-    if(item.draggedWhilePending){
-      posOverrides[id]={x:round1(item.x),y:round1(item.y)};
-      savePosOverrides();
-    }
-    refreshStickerUI();refreshZOrder();
+    knownSharedIds[id]=true;
+    trimSharedStickers();
   }
-  function addRemoteRow(row,stagger){
+  function addSharedRow(row,stagger){
     if(!row||!row.id)return null;
     var id=String(row.id);
-    if(knownRemoteIds[id]||hiddenSet[id]){knownRemoteIds[id]=true;return null;}
+    if(knownSharedIds[id])return null;
     var opts=rowToOpts(row);
-    if(!opts){knownRemoteIds[id]=true;return null;}
+    knownSharedIds[id]=true;
+    if(!opts)return null;
     /* adopt our own optimistic sticker instead of rendering the echo twice */
     var pending=null;
-    placedStickers.forEach(function(item){
+    sharedStickers.forEach(function(item){
       if(pending||!item.pending||item.remoteId)return;
       if(item.def.id!==opts.def.id)return;
       if(Date.now()-item.placedAt>20000)return;
-      var close=Math.abs(item.x-opts.x)<0.6&&Math.abs(item.y-opts.y)<0.6&&
-        Math.abs(item.rot-opts.rot)<0.6;
-      if(close||item.draggedWhilePending)pending=item;
+      if(Math.abs(item.x-opts.x)<0.6&&Math.abs(item.y-opts.y)<0.6&&
+         Math.abs(item.rot-opts.rot)<0.6)pending=item;
     });
-    knownRemoteIds[id]=true;
-    if(pending){assignRemoteId(pending,id,opts.createdAt);return pending;}
-    var item=addSticker(opts.def,{x:opts.x,y:opts.y,rot:opts.rot,
+    if(pending){assignSharedId(pending,id,opts.createdAt);return pending;}
+    return addSharedSticker(opts.def,{x:opts.x,y:opts.y,rot:opts.rot,
       remoteId:id,createdAt:opts.createdAt,stagger:stagger});
-    trimVisibleStickers();
-    return item;
   }
-  function mergeRemoteRows(rows){
+  function mergeSharedRows(rows){
     if(!Array.isArray(rows))return;
     var fresh=[];
     rows.forEach(function(row){
       if(!row||!row.id)return;
-      var id=String(row.id);
-      if(knownRemoteIds[id])return;
-      if(hiddenSet[id]){knownRemoteIds[id]=true;return;}
+      if(knownSharedIds[String(row.id)])return;
       fresh.push(row);
     });
     /* rows arrive newest-first: keep the newest wall-full, skip the rest */
-    fresh.slice(MAX_VISIBLE_STICKERS).forEach(function(row){
-      knownRemoteIds[String(row.id)]=true;
+    fresh.slice(MAX_SHARED_STICKERS).forEach(function(row){
+      knownSharedIds[String(row.id)]=true;
     });
-    fresh.slice(0,MAX_VISIBLE_STICKERS).reverse()
-      .forEach(function(row,i){addRemoteRow(row,i);});
-    trimVisibleStickers();
+    fresh.slice(0,MAX_SHARED_STICKERS).reverse()
+      .forEach(function(row,i){addSharedRow(row,i);});
+    trimSharedStickers();
   }
   function flushBufferedRows(){
-    var rows=bufferedRemoteRows;
-    bufferedRemoteRows=[];
-    rows.forEach(function(row){addRemoteRow(row);});
-  }
-  /* upload stickers that only exist in this browser (older version or
-     placed while offline) so everyone can see them too */
-  function migrateLocalStickers(){
-    if(migrating)return;
-    var localItems=placedStickers.filter(function(p){return p.localOnly;});
-    var legacy=localItems.length?[]:readLegacyStickers();
-    if(!localItems.length&&!legacy.length)return;
-    migrating=true;
-    var source=localItems.length?localItems:legacy;
-    var rows=source.map(function(p){
-      return {sticker:p.def.id,x:round1(p.x),y:round1(p.y),rotation:p.rot};
-    });
-    insertRemoteRows(rows).then(function(returned){
-      migrating=false;
-      if(!Array.isArray(returned))returned=[];
-      if(localItems.length){
-        returned.forEach(function(row){
-          var opts=row&&row.id?rowToOpts(row):null;
-          if(!opts)return;
-          var match=null;
-          localItems.forEach(function(item){
-            if(match||item.remoteId||item.def.id!==opts.def.id)return;
-            if(Math.abs(item.x-opts.x)<0.6&&Math.abs(item.y-opts.y)<0.6)
-              match=item;
-          });
-          if(match)assignRemoteId(match,String(row.id),opts.createdAt);
-          else knownRemoteIds[String(row.id)]=true;
-        });
-        saveLocalStickers();
-      }else{
-        returned.forEach(function(row){addRemoteRow(row);});
-        lsSet(STICKER_KEY,'[]');
-      }
-      if(returned.length)
-        toast('Stiker dari browser ini sudah <b>dipindah ke dinding bersama</b> — sekarang semua pengunjung bisa lihat.');
-    }).catch(function(){
-      migrating=false; /* stays local; retried on the next poll */
-    });
+    var rows=bufferedSharedRows;
+    bufferedSharedRows=[];
+    rows.forEach(function(row){addSharedRow(row);});
   }
 
-  function placeSticker(def){
+  function placeSharedSticker(x,y){
     var now=Date.now();
-    if(now-lastPlacedAt<700)return;
-    if(ownPlacements>=14){
-      toast('Sudah <b>14 stiker</b> darimu di sesi ini — kasih ruang buat pengunjung lain ya.');
+    if(now-lastSharedPlacedAt<700)return;
+    if(ownSharedPlacements>=14){
+      toast('Sudah <b>14 stiker</b> darimu di dinding tamu sesi ini — kasih ruang buat pengunjung lain ya.');
       return;
     }
-    lastPlacedAt=now;ownPlacements++;
-    var item=addSticker(def,{pending:true});
-    trimVisibleStickers();
-    if(typeof s!=='undefined'&&s)s.vx+=(Math.random()*2-1)*1.6;
-    insertRemoteRows([{sticker:def.id,x:round1(item.x),y:round1(item.y),
+    lastSharedPlacedAt=now;ownSharedPlacements++;
+    var item=addSharedSticker(selectedDef,{x:x,y:y,pending:true});
+    insertSharedRows([{sticker:item.def.id,x:round1(item.x),y:round1(item.y),
       rotation:item.rot}])
     .then(function(rows){
       var row=Array.isArray(rows)?rows[0]:null;
       if(row&&row.id){
         if(item.remoteId!==String(row.id))
-          assignRemoteId(item,String(row.id),
+          assignSharedId(item,String(row.id),
             Date.parse(row.created_at)||item.createdAt);
-      }else{
-        item.pending=false;item.localOnly=true;saveLocalStickers();
-      }
-      if(!sharedToastShown&&ownPlacements===1&&item.remoteId){
-        sharedToastShown=true;
-        toast('Stiker nempel di <b>dinding bersama</b> — semua pengunjung bisa lihat dan di-refresh nggak hilang. Seret buat mindahin di layarmu, klik dua kali buat menyembunyikan di browser ini.');
+        if(!sharedToastShown){
+          sharedToastShown=true;
+          toast('Stiker nempel di <b>dinding buku tamu</b> — semua pengunjung bisa lihat dan di-refresh nggak hilang.');
+        }
+      }else if(!item.remoteId){
+        ownSharedPlacements--;
+        removeSharedSticker(item);
+        toast('Stikernya <b>gagal dikirim</b> ke dinding tamu — coba tempel lagi ya.');
       }
     })
     .catch(function(){
       if(item.remoteId)return; /* realtime echo proved it landed */
-      item.pending=false;item.localOnly=true;saveLocalStickers();
-      if(!offlineToastShown){
-        offlineToastShown=true;
-        toast('Stikernya nempel, tapi lagi <b>nggak bisa dikirim</b> ke dinding bersama — tersimpan di browser ini dulu, nanti dicoba lagi.');
-      }
+      ownSharedPlacements--;
+      removeSharedSticker(item);
+      toast('Stikernya <b>gagal dikirim</b> ke dinding tamu — cek koneksi, lalu coba lagi.');
     });
   }
+  function placeSharedRandom(){
+    placeSharedSticker(14+Math.random()*72,16+Math.random()*68);
+  }
 
-  var trayBtns=document.getElementById('trayBtns');
+  var gbTrayBtns=document.getElementById('gbTrayBtns'),gbTrayButtonEls=[];
   stickerDefs.forEach(function(def){
     var b=document.createElement('button');
-    b.type='button';b.className='tray-btn';
-    b.setAttribute('aria-label','Tempel '+def.label.toLowerCase()+' ke kartu');
+    b.type='button';b.className='tray-btn gb-tray-btn';
+    b.setAttribute('aria-label','Pilih '+def.label.toLowerCase()+
+      ' untuk dinding buku tamu');
+    b.setAttribute('aria-pressed',def===selectedDef?'true':'false');
     b.innerHTML=stickerSVG(def);
-    b.addEventListener('click',function(){placeSticker(def);});
-    trayBtns.appendChild(b);
+    b.addEventListener('click',function(){
+      selectedDef=def;
+      gbTrayButtonEls.forEach(function(other){
+        other.setAttribute('aria-pressed',other===b?'true':'false');
+      });
+    });
+    gbTrayButtonEls.push(b);
+    gbTrayBtns.appendChild(b);
   });
-  clearStickersBtn.addEventListener('click',function(){
-    placedStickers.slice().forEach(function(item){hideSticker(item,true);});
-    hideToastShown=true;
-    toast('Semua stiker disembunyikan <b>di browser ini saja</b> — pengunjung lain masih bisa melihatnya.');
+  document.getElementById('gbPlaceBtn').addEventListener('click',placeSharedRandom);
+  gbBoard.addEventListener('click',function(e){
+    var r=gbBoard.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    placeSharedSticker(
+      clamp((e.clientX-r.left)/r.width*100,4,96),
+      clamp((e.clientY-r.top)/r.height*100,7,93));
+  });
+  gbBoard.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();placeSharedRandom();
+    }
   });
 
   /* realtime first, polling as the fallback */
   function startPolling(){
     if(pollingTimer)return;
-    pollingTimer=setInterval(pollRemote,15000);
+    pollingTimer=setInterval(pollShared,15000);
   }
   function stopPolling(){
     if(pollingTimer){clearInterval(pollingTimer);pollingTimer=null;}
   }
-  function pollRemote(){
+  function pollShared(){
     if(document.hidden)return;
-    fetchRemoteRows().then(function(rows){
-      remoteReady=true;
-      mergeRemoteRows(rows);
+    fetchSharedRows().then(function(rows){
+      sharedReady=true;sharedLoadFailed=false;
+      mergeSharedRows(rows);
       flushBufferedRows();
-      migrateLocalStickers();
+      updateSharedStatus();
       if(realtimeOk)stopPolling();
     }).catch(function(){/* keep polling */});
   }
@@ -1179,10 +1076,8 @@
           {event:'INSERT',schema:'public',table:'stickers'},
           function(payload){
             var row=payload&&payload.new;
-            if(!remoteReady){bufferedRemoteRows.push(row);return;}
-            var item=addRemoteRow(row);
-            if(item&&typeof s!=='undefined'&&s)
-              s.vx+=(Math.random()*2-1)*1.2;
+            if(!sharedReady){bufferedSharedRows.push(row);return;}
+            addSharedRow(row);
           })
         .subscribe(function(status){
           if(status==='SUBSCRIBED'){
@@ -1197,30 +1092,21 @@
       startPolling();
     }
   }
-  function initStickers(){
+  (function initSharedStickers(){
+    updateSharedStatus();
     startRealtime();
-    fetchRemoteRows().then(function(rows){
-      remoteReady=true;
-      mergeRemoteRows(rows);
+    fetchSharedRows().then(function(rows){
+      sharedReady=true;sharedLoadFailed=false;
+      mergeSharedRows(rows);
       flushBufferedRows();
-      migrateLocalStickers();
+      updateSharedStatus();
     }).catch(function(){
-      remoteReady=true;
+      sharedReady=true;sharedLoadFailed=true;
       flushBufferedRows();
-      readLegacyStickers().slice(0,MAX_VISIBLE_STICKERS)
-        .forEach(function(entry,i){
-          addSticker(entry.def,{x:entry.x,y:entry.y,rot:entry.rot,
-            localOnly:true,stagger:i,createdAt:Date.now()-(100-i)});
-        });
-      trimVisibleStickers();
+      updateSharedStatus();
       startPolling();
-      if(!offlineToastShown){
-        offlineToastShown=true;
-        toast('Dinding stiker bersama lagi <b>nggak bisa dimuat</b> — menampilkan stiker di browser ini dulu.');
-      }
     });
-  }
-  initStickers();
+  })();
 
   /* secret code R-A-F-F (or tap "Edisi terbatas" 4x) -> gold edition */
   var secretBuf='',secretTaps=0,secretTapTimer=null;
@@ -1353,7 +1239,7 @@
   card.addEventListener('pointerleave',function(){if(!s.dragging){s.tiltTX=0;s.tiltTY=0;}});
   card.addEventListener('dblclick',function(e){
     if(e.target&&e.target.closest&&
-       e.target.closest('.sticker,[data-secret]'))return;
+       e.target.closest('[data-secret]'))return;
     flipCard();
   });
 
@@ -1412,25 +1298,6 @@
     ctx.beginPath();
     ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
     ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-  }
-  function drawStickerOnCanvas(ctx,item,cx,cy,size){
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(item.rot*Math.PI/180);
-    ctx.scale(size/24,size/24);ctx.translate(-12,-12);
-    ctx.lineJoin='round';ctx.lineWidth=1.4;ctx.strokeStyle='#fffdf7';
-    ctx.fillStyle=item.def.color;
-    if(item.def.id==='senyum'){
-      ctx.beginPath();ctx.arc(12,12,9.5,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#171512';
-      ctx.beginPath();ctx.arc(8.6,10,1.25,0,Math.PI*2);ctx.fill();
-      ctx.beginPath();ctx.arc(15.4,10,1.25,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#171512';ctx.lineWidth=1.7;ctx.lineCap='round';
-      ctx.beginPath();ctx.arc(12,13.4,4.4,Math.PI*.18,Math.PI*.82);ctx.stroke();
-    }else{
-      var d=item.def.svg.match(/d="([^"]+)"/)[1];
-      var path=new Path2D(d);
-      ctx.fill(path);ctx.stroke(path);
-    }
-    ctx.restore();
   }
   function downloadCardPNG(){
     var cs=getComputedStyle(document.documentElement);
@@ -1568,11 +1435,6 @@
         rr(ctx,W/2-38,cardY-40,76,68,16);ctx.fill();
         ctx.fillStyle='rgba(0,0,0,.28)';
         rr(ctx,W/2-16,cardY-26,32,28,9);ctx.fill();
-        /* stickers */
-        placedStickers.forEach(function(item){
-          drawStickerOnCanvas(ctx,item,
-            cardX+item.x/100*cardW,cardY+item.y/100*cardH,118);
-        });
         /* page footer */
         ctx.textAlign='center';ctx.fillStyle=v('--muted');
         ctx.font='500 29px "IBM Plex Mono",monospace';
