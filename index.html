@@ -464,7 +464,7 @@
             </div>
             <div class="backfoot">
               <div class="qr" role="img"
-                   aria-label="QR code menuju bio profile Raff di aarrffqq.github.io/raff-bio-profile">
+                   aria-label="QR code menuju bio profile Raff di raff-bio-profile.vercel.app">
                 <span class="qrbox" id="qrBox" aria-hidden="true"></span>
                 <span class="qrcap"><b>Scan aku</b><br>buat buka<br>bio ini lagi</span>
               </div>
@@ -661,13 +661,13 @@
   /* QR code on the back of the card */
   (function makeQR(){
     var box=document.getElementById('qrBox');
-    var url='https://aarrffqq.github.io/raff-bio-profile/';
+    var url='https://raff-bio-profile.vercel.app/';
     try{
       var qr=qrcode(0,'M');
       qr.addData(url);qr.make();
       box.innerHTML=qr.createSvgTag({cellSize:2,margin:0,scalable:true});
     }catch(err){
-      box.innerHTML='<span class="qrfb">aarrffqq.github.io/raff-bio-profile</span>';
+      box.innerHTML='<span class="qrfb">raff-bio-profile.vercel.app</span>';
     }
   })();
 
@@ -1576,7 +1576,7 @@
         /* page footer */
         ctx.textAlign='center';ctx.fillStyle=v('--muted');
         ctx.font='500 29px "IBM Plex Mono",monospace';
-        ctx.fillText('aarrffqq.github.io/raff-bio-profile',W/2,cardY+cardH+118);
+        ctx.fillText('raff-bio-profile.vercel.app',W/2,cardY+cardH+118);
         ctx.font='italic 600 38px "Newsreader",serif';
         ctx.fillText('jangan ditarik terlalu jauh',W/2,cardY+cardH+182);
         cv.toBlob(function(blob){

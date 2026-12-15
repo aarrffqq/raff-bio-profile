@@ -2,7 +2,7 @@
 
 Halaman bio profile interaktif berbentuk name tag berlanyard. Kartunya bisa ditarik ke segala arah lalu dilepas untuk mengayun dengan fisika pegas, dibalik untuk melihat sisi lucu-lucuannya, dan disentil kalau lagi iseng.
 
-**Live:** https://aarrffqq.github.io/raff-bio-profile/
+**Live:** https://raff-bio-profile.vercel.app/
 
 ## Fitur
 
