@@ -14,7 +14,7 @@ Halaman bio profile interaktif berbentuk name tag berlanyard. Kartunya bisa dita
 - **Dinding stiker buku tamu** — pengunjung menempel stiker di buku tamu, tersimpan di Supabase, tetap ada setelah refresh dan bisa dilihat semua pengunjung secara realtime. Publik hanya bisa melihat dan menambah stiker, tidak bisa menghapus punya orang lain.
 - **Kode rahasia** — ketik R-A-F-F (atau tap "Edisi terbatas" 4× di HP) buat Edisi Emas.
 - **Unduh kartu PNG** — wallpaper 1080×1920, stiker yang nempel ikut tergambar.
-- **Buku tamu iseng** — tinggalkan stempel kunjungan dan stiker di dinding tamu.
+- **Buku tamu bersama** — tinggalkan stempel nama + pesan dan stiker di dinding tamu; semuanya tersimpan di Supabase, awet setelah refresh, dan terlihat di semua device secara realtime.
 - **Mood sesuai hari** — kartu berubah tag-nya mengikuti hari.
 - **Tombol Sentil!** — buat yang tangannya gatal.
 - **4 pilihan warna tali** — ganti sesuai mood.
@@ -31,7 +31,7 @@ Cukup buka `index.html` di browser. Tidak perlu build, tidak perlu server — se
 
 ## Teknologi
 
-HTML, CSS, dan JavaScript murni dalam satu file `index.html`, termasuk foto yang sudah tertanam di dalamnya. Stiker bersama disimpan di Supabase (tabel `stickers`, skemanya ada di `supabase-stickers.sql`) dengan Row Level Security: publik hanya boleh membaca dan menambah.
+HTML, CSS, dan JavaScript murni dalam satu file `index.html`, termasuk foto yang sudah tertanam di dalamnya. Stiker dan buku tamu bersama disimpan di Supabase (tabel `stickers` dan `guestbook`, skemanya ada di `supabase-stickers.sql` dan `supabase-guestbook.sql`) dengan Row Level Security: publik hanya boleh membaca dan menambah.
 
 ---
 

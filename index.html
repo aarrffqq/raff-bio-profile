@@ -265,6 +265,7 @@
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(0) scale(.97)}
   .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn:disabled{opacity:.55;cursor:wait;transform:none}
   .btn svg{width:17px;height:17px;flex:none}
   .swatches{display:inline-flex;gap:7px;padding:6px;border:1px solid var(--line);border-radius:99px;
     background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(8px)}
@@ -604,20 +605,20 @@
     <form class="gb-form" id="guestForm">
       <div class="gb-field">
         <label for="gbName">Namamu</label>
-        <input id="gbName" name="name" type="text" maxlength="24"
+        <input id="gbName" name="name" type="text" maxlength="40"
                placeholder="Tamu misterius" autocomplete="off">
       </div>
       <div class="gb-field grow">
         <label for="gbMsg">Pesan singkat</label>
-        <input id="gbMsg" name="message" type="text" maxlength="120"
+        <input id="gbMsg" name="message" type="text" maxlength="140"
                placeholder="Kartunya lucu, yang punya juga…" autocomplete="off">
       </div>
-      <button class="btn primary" type="submit">
+      <button class="btn primary" id="gbSubmitBtn" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14"/><path d="M6 21v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/><path d="M12 16v-3"/><path d="M9 13a3 3 0 1 1 6 0c0 1.5-1 2-1.5 3h-3C10 15 9 14.5 9 13z"/></svg>
-        Tempel stempel
+        <span id="gbSubmitLabel">Tempel stempel</span>
       </button>
     </form>
-    <p class="gb-note">Stempel cuma tampil di sesi ini — screenshot buat kenang-kenangan.</p>
+    <p class="gb-note" id="gbNote" aria-live="polite">Stempel yang ditempel tersimpan dan dilihat semua pengunjung — di-refresh nggak hilang, dibuka di device lain juga tetap ada.</p>
     <div class="gb-wall" id="gbWall" aria-live="polite">
       <article class="stamp" style="transform:rotate(-1.6deg)">
         <div class="who">Raff</div>
@@ -822,7 +823,7 @@
   var sharedStickers=[],knownSharedIds={};
   var selectedDef=stickerDefs[0];
   var sharedReady=false,sharedLoadFailed=false,bufferedSharedRows=[];
-  var realtimeOk=false,pollingTimer=null;
+  var realtimeOk=false,pollingTimer=null,supabaseClient=null;
   var ownSharedPlacements=0,lastSharedPlacedAt=0,sharedToastShown=false;
 
   function updateSharedStatus(){
@@ -1071,6 +1072,7 @@
     }
     try{
       var client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      supabaseClient=client;
       client.channel('raff-stickers-wall')
         .on('postgres_changes',
           {event:'INSERT',schema:'public',table:'stickers'},
@@ -1137,31 +1139,213 @@
     if(secretTaps>=4){secretTaps=0;toggleGold();}
   }
 
-  /* guestbook stamps (this session only) */
+  /* guestbook stamps: shared wall in the same Supabase project
+     (public.guestbook). Public visitors may SELECT and INSERT only
+     (RLS), never UPDATE/DELETE. The host stamp stays pinned first;
+     guest stamps follow, newest first. */
   var guestForm=document.getElementById('guestForm'),
-      gbWall=document.getElementById('gbWall'),gbCount=0;
-  guestForm.addEventListener('submit',function(e){
-    e.preventDefault();
-    var name=document.getElementById('gbName').value.trim()||'Tamu misterius';
-    var msg=document.getElementById('gbMsg').value.trim()||
-      'Sudah mampir dan menarik kartunya. Puas.';
-    var now=new Date();
-    var when=now.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+
-      ' · '+String(now.getHours()).padStart(2,'0')+'.'+
-      String(now.getMinutes()).padStart(2,'0');
+      gbWall=document.getElementById('gbWall'),
+      gbNote=document.getElementById('gbNote'),
+      gbNameInput=document.getElementById('gbName'),
+      gbMsgInput=document.getElementById('gbMsg'),
+      gbSubmitBtn=document.getElementById('gbSubmitBtn'),
+      gbSubmitLabel=document.getElementById('gbSubmitLabel');
+  var MAX_GUEST_STAMPS=36;
+  var guestStamps=[],knownGuestIds={};
+  var guestReady=false,guestLoadFailed=false,bufferedGuestRows=[];
+  var guestRealtimeOk=false,guestPollingTimer=null,guestSending=false;
+
+  function escapeHtml(str){
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function formatStampWhen(createdAt){
+    var d=new Date(createdAt);
+    return d.toLocaleDateString('id-ID',
+        {day:'numeric',month:'short',year:'numeric'})+
+      ' · '+String(d.getHours()).padStart(2,'0')+'.'+
+      String(d.getMinutes()).padStart(2,'0');
+  }
+  function stampRotation(seed){
+    /* stable tilt per stamp, same on every device and after refresh */
+    var h=0;
+    for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))%997;
+    return (h%41)/10-2;
+  }
+  function updateGuestNote(){
+    if(!guestReady){
+      gbNote.textContent='Memuat stempel tamu…';
+    }else if(guestLoadFailed&&guestStamps.length===0){
+      gbNote.textContent='Stempel tamu belum bisa dimuat — cek koneksi ya, '+
+        'nanti dicoba lagi otomatis.';
+    }else if(guestStamps.length===0){
+      gbNote.textContent='Belum ada stempel tamu — jadilah yang pertama. '+
+        'Stempelmu tersimpan dan dilihat semua pengunjung, '+
+        'di-refresh nggak hilang.';
+    }else{
+      gbNote.textContent=guestStamps.length+' stempel tamu nempel di sini. '+
+        'Stempel yang ditempel tersimpan dan dilihat semua pengunjung — '+
+        'di-refresh nggak hilang, dibuka di device lain juga tetap ada.';
+    }
+  }
+  function reorderGuestStamps(){
+    guestStamps.sort(function(a,b){return b.createdAt-a.createdAt;});
+    while(guestStamps.length>MAX_GUEST_STAMPS){
+      guestStamps.pop().el.remove();
+    }
+    /* host stamp is the wall's first child; guests follow newest-first */
+    guestStamps.forEach(function(item){gbWall.appendChild(item.el);});
+  }
+  function addGuestRow(row,fresh){
+    if(!row||!row.id)return null;
+    var id=String(row.id);
+    if(knownGuestIds[id])return null;
+    var name=String(row.name||'').trim().slice(0,40);
+    var msg=String(row.message||'').trim().slice(0,140);
+    knownGuestIds[id]=true;
+    if(!name||!msg)return null;
+    var createdAt=Date.parse(row.created_at)||Date.now();
     var stamp=document.createElement('article');
-    stamp.className='stamp fresh';
-    stamp.style.transform='rotate('+(Math.random()*4-2).toFixed(1)+'deg)';
+    stamp.className='stamp'+(fresh?' fresh':'');
+    stamp.style.transform='rotate('+stampRotation(id).toFixed(1)+'deg)';
     var who=document.createElement('div');who.className='who';who.textContent=name;
     var p=document.createElement('p');p.className='msg';p.textContent=msg;
     var w=document.createElement('div');w.className='when';
-    w.textContent='Sudah berkunjung · '+when;
+    w.textContent='Sudah berkunjung · '+formatStampWhen(createdAt);
     stamp.appendChild(who);stamp.appendChild(p);stamp.appendChild(w);
-    gbWall.insertBefore(stamp,gbWall.children[1]||null);
-    gbCount++;
-    document.getElementById('gbMsg').value='';
-    toast('Stempel <b>'+name.replace(/</g,'&lt;')+'</b> nempel di dinding tamu!');
-    chime();
+    var item={id:id,name:name,message:msg,el:stamp,createdAt:createdAt};
+    guestStamps.push(item);
+    reorderGuestStamps();
+    updateGuestNote();
+    return item;
+  }
+  function mergeGuestRows(rows){
+    if(!Array.isArray(rows))return;
+    rows.forEach(function(row){addGuestRow(row,false);});
+    reorderGuestStamps();
+    updateGuestNote();
+  }
+  function flushBufferedGuestRows(){
+    var rows=bufferedGuestRows;
+    bufferedGuestRows=[];
+    rows.forEach(function(row){addGuestRow(row,true);});
+  }
+  function fetchGuestRows(){
+    return supabaseFetch('/rest/v1/guestbook?select=id,name,message,created_at'+
+      '&order=created_at.desc&limit='+MAX_GUEST_STAMPS);
+  }
+
+  /* realtime first, polling as the fallback (same pattern as stickers) */
+  function startGuestPolling(){
+    if(guestPollingTimer)return;
+    guestPollingTimer=setInterval(pollGuest,15000);
+  }
+  function stopGuestPolling(){
+    if(guestPollingTimer){clearInterval(guestPollingTimer);guestPollingTimer=null;}
+  }
+  function pollGuest(){
+    if(document.hidden)return;
+    fetchGuestRows().then(function(rows){
+      guestReady=true;guestLoadFailed=false;
+      mergeGuestRows(rows);
+      flushBufferedGuestRows();
+      updateGuestNote();
+      if(guestRealtimeOk)stopGuestPolling();
+    }).catch(function(){
+      guestLoadFailed=true;
+      updateGuestNote();
+    });
+  }
+  function startGuestRealtime(){
+    if(!supabaseClient){startGuestPolling();return;}
+    try{
+      supabaseClient.channel('raff-guestbook-wall')
+        .on('postgres_changes',
+          {event:'INSERT',schema:'public',table:'guestbook'},
+          function(payload){
+            var row=payload&&payload.new;
+            if(!guestReady){bufferedGuestRows.push(row);return;}
+            addGuestRow(row,true);
+          })
+        .subscribe(function(status){
+          if(status==='SUBSCRIBED'){
+            guestRealtimeOk=true;stopGuestPolling();
+          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||
+                   status==='CLOSED'){
+            guestRealtimeOk=false;startGuestPolling();
+          }
+        });
+      setTimeout(function(){if(!guestRealtimeOk)startGuestPolling();},10000);
+    }catch(err){
+      startGuestPolling();
+    }
+  }
+  (function initGuestbook(){
+    updateGuestNote();
+    startGuestRealtime();
+    fetchGuestRows().then(function(rows){
+      guestReady=true;guestLoadFailed=false;
+      mergeGuestRows(rows);
+      flushBufferedGuestRows();
+      updateGuestNote();
+    }).catch(function(){
+      guestReady=true;guestLoadFailed=true;
+      flushBufferedGuestRows();
+      updateGuestNote();
+      startGuestPolling();
+    });
+  })();
+
+  guestForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(guestSending)return;
+    var name=gbNameInput.value.trim().slice(0,40)||'Tamu misterius';
+    var msg=gbMsgInput.value.trim().slice(0,140)||
+      'Sudah mampir dan menarik kartunya. Puas.';
+    guestSending=true;
+    gbSubmitBtn.disabled=true;
+    gbSubmitLabel.textContent='Menempel…';
+    function landed(){
+      gbMsgInput.value='';
+      toast('Stempel <b>'+escapeHtml(name)+'</b> nempel — '+
+        'sekarang dilihat semua pengunjung!');
+      chime();
+    }
+    function echoAlreadyLanded(){
+      /* the realtime echo can prove the insert landed even if the
+         POST response itself was lost (e.g. timeout) */
+      var found=false;
+      guestStamps.forEach(function(item){
+        if(item.name===name&&item.message===msg&&
+           Date.now()-item.createdAt<30000)found=true;
+      });
+      return found;
+    }
+    supabaseFetch('/rest/v1/guestbook',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',
+        Prefer:'return=representation'},
+      body:JSON.stringify([{name:name,message:msg}])
+    }).then(function(rows){
+      var row=Array.isArray(rows)?rows[0]:null;
+      if(row&&row.id){
+        addGuestRow(row,true);
+        landed();
+      }else if(echoAlreadyLanded()){
+        landed();
+      }else{
+        toast('Stempelnya <b>gagal dikirim</b> — belum tersimpan, '+
+          'coba tempel lagi ya.');
+      }
+    }).catch(function(){
+      if(echoAlreadyLanded()){landed();return;}
+      toast('Stempelnya <b>gagal dikirim</b> — belum tersimpan. '+
+        'Cek koneksi, lalu coba lagi.');
+    }).then(function(){
+      guestSending=false;
+      gbSubmitBtn.disabled=false;
+      gbSubmitLabel.textContent='Tempel stempel';
+    });
   });
 
   /* light / dark mode: dark by default, toggle switches it */
