@@ -391,23 +391,25 @@
     text-transform:uppercase;color:var(--muted)}
   footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding:6px 0}
 
-  /* ---------- SOUNDTRACK (audio only, no video, no play button.
-     Official Apple Music preview, streamed from Apple's servers —
-     nothing is stored in this project. Browsers allow sound only
-     after a user gesture, so it starts on the first touch anywhere
-     on the page. Only a small song credit stays visible.) ---------- */
-  .music{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:2px}
-  .music-pill{display:inline-flex;align-items:center;gap:11px;max-width:min(92vw,430px);
-    padding:9px 16px 9px 14px;border-radius:99px;border:1px solid var(--line);
+  /* ---------- SOUNDTRACK (official YouTube player, visible as a
+     neat 16:9 card under the controls — never over the lanyard.
+     It autoplays muted from the lyric at 1:50; the first touch,
+     click, card drag, or key press anywhere unmutes it and seeks
+     back to exactly that lyric. Only the 110-147s segment loops.
+     No play button of ours; YouTube's own controls are hidden.) ---------- */
+  .music{width:min(540px,100%);display:flex;flex-direction:column;gap:10px;
+    margin-top:4px;padding:12px;border-radius:20px;border:1px solid var(--line);
     background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);
-    text-decoration:none;line-height:1.3;
-    transition:transform .25s cubic-bezier(.22,1,.36,1),background .3s,color .3s}
-  .music-pill:hover{transform:translateY(-1px)}
-  .music-pill:focus-visible{outline:2px dashed var(--accent);outline-offset:3px}
+    text-align:left;transition:background .3s,color .3s}
+  .music-head{display:flex;align-items:center;gap:11px;padding:2px 4px 0;min-width:0}
   .music-credit{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+  .music-credit a{color:inherit;text-decoration:none}
+  .music-credit a:focus-visible{outline:2px dashed var(--accent);outline-offset:3px;border-radius:6px}
   .music-title{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .music-artist{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;
     text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .music-source{margin-left:auto;flex:none;font-family:"IBM Plex Mono",monospace;
+    font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .music-eq{display:flex;align-items:flex-end;gap:2.5px;height:14px;flex:none}
   .music-eq i{width:3px;height:4px;border-radius:2px;background:var(--accent);
     transition:background .35s}
@@ -415,13 +417,17 @@
   .music.playing .music-eq i:nth-child(2){animation-delay:.22s}
   .music.playing .music-eq i:nth-child(3){animation-delay:.45s}
   @keyframes music-eq{0%,100%{height:4px}50%{height:14px}}
+  .music-frame{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+    background:#000;border:1px solid var(--line)}
+  .music-frame iframe{position:absolute;inset:0;width:100%;height:100%;
+    border:0;display:block}
   .music-note{margin:0;font-family:"IBM Plex Mono",monospace;
     font-size:10px;letter-spacing:.09em;text-transform:uppercase;line-height:1.7;
     color:var(--muted);text-align:center;text-wrap:balance}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     body,.face,.btn,.swatch,.row,.stat .fill,.mode-btn,.toast,.tray-btn,
-    .music-pill{transition:none}
+    .music{transition:none}
     .gb-sticker,.stamp.fresh,.music.playing .music-eq i{animation:none}
   }
 
@@ -521,7 +527,8 @@
     footer{flex-direction:column;gap:4px;padding:24px 20px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
       font-size:10.5px;letter-spacing:.1em;line-height:1.7}
     footer a{align-self:flex-start;padding:8px 0}
-    .music-pill{padding:9px 15px 9px 13px}
+    .music{padding:10px;border-radius:18px}
+    .music-frame{border-radius:12px}
     .music-title{font-size:13px}
     .music-note{font-size:9.5px;max-width:min(100%,340px)}
   }
@@ -699,19 +706,25 @@
       </a>
     </div>
     <div class="music" id="music">
-      <a class="music-pill" href="https://music.apple.com/id/album/cowok-red-flag/6772423581?i=6772423807&amp;uo=4"
-         target="_blank" rel="noopener"
-         aria-label="Soundtrack Cowok Red Flag oleh DNA dan QoryGore — dengarkan lagu penuhnya di Apple Music">
+      <div class="music-head">
         <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="music-credit">
-          <span class="music-title">Cowok Red Flag</span>
+          <a class="music-title" href="https://www.youtube.com/watch?v=4pBGAzaBxwQ&amp;t=110s"
+             target="_blank" rel="noopener"
+             aria-label="Soundtrack Cowok Red Flag oleh DNA dan QoryGore — tonton video resminya di YouTube">Cowok Red Flag</a>
           <span class="music-artist">DNA &amp; QoryGore</span>
         </span>
-      </a>
+        <span class="music-source">YouTube</span>
+      </div>
+      <div class="music-frame">
+        <!-- Official music video via YouTube. Autoplays muted from
+             1:50 (the lyric); the first touch anywhere unmutes it. -->
+        <iframe id="ytFrame" title="DNA FT QORYGORE - COWOK RED FLAG (Official Music Video)"
+          src="https://www.youtube.com/embed/4pBGAzaBxwQ?enablejsapi=1&amp;autoplay=1&amp;mute=1&amp;start=110&amp;playsinline=1&amp;rel=0&amp;controls=0&amp;iv_load_policy=3&amp;fs=0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
       <p class="music-note" id="musicNote">Sentuh halamannya — musiknya nyala sendiri</p>
-      <!-- Official Apple Music preview, streamed from Apple. -->
-      <audio id="musicAudio" preload="auto" loop
-        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8a/65/24/8a652491-ee03-077f-6dc7-56db6e27a239/mzaf_2056974729905213265.plus.aac.p.m4a"></audio>
     </div>
     <div class="playrow">
       <ul class="achievements" id="achievements" aria-label="Pencapaian tarikan kartu"></ul>
@@ -938,33 +951,42 @@
     }catch(err){/* silent */}
   }
 
-  /* Soundtrack: audio only, no video and no play button of ours.
-     The source is the official Apple Music preview of "Cowok Red
-     Flag", streamed from Apple's servers. Browsers block sound
-     before any interaction, so we try once on load, but that attempt
-     must never steal the opening: the first touch, click, card drag,
-     or key press anywhere on the page always rewinds to second 0
-     before playing, with a quick fade-in so the first words are
-     heard. The native loop likewise returns straight to second 0
-     at full volume. */
+  /* Soundtrack: the official YouTube music video, visible as a
+     16:9 card under the controls. It autoplays muted from second
+     110 (1:50, where the wanted lyric starts). Browsers block
+     sound before any interaction, so the first touch, click, card
+     drag, or key press anywhere on the page seeks back to exactly
+     110, unmutes, and plays — the lyric is the first thing heard.
+     Only the 110-147 segment loops. Pauses when the tab hides;
+     resumes on return only if the sound was already unlocked. */
   var musicBox=document.getElementById('music'),
-      musicAudio=document.getElementById('musicAudio'),
       musicNote=document.getElementById('musicNote');
-  var MUSIC_VOLUME=.38;
-  var musicStarted=false,musicStarting=false,pausedByTab=false,fadeTimer=null;
-  var musicGestureSeen=false,restartAfterStart=false;
-  function fadeMusicIn(){
-    /* Fast ramp (~140ms) so the opening lyric is not faded away. */
-    clearInterval(fadeTimer);
-    fadeTimer=setInterval(function(){
-      var next=Math.min(MUSIC_VOLUME,musicAudio.volume+.12);
-      musicAudio.volume=next;
-      if(next>=MUSIC_VOLUME)clearInterval(fadeTimer);
-    },35);
+  var SEG_START=110,SEG_END=147,MUSIC_VOLUME=60;
+  var ytPlayer=null,ytReady=false,soundUnlocked=false,
+      unlockPending=false,pausedByTab=false;
+  function applyUnlock(){
+    if(!ytReady||!ytPlayer){unlockPending=true;return;}
+    unlockPending=false;soundUnlocked=true;
+    try{
+      ytPlayer.seekTo(SEG_START,true);
+      ytPlayer.unMute();
+      ytPlayer.setVolume(MUSIC_VOLUME);
+      if(document.hidden){
+        pausedByTab=true;
+        ytPlayer.pauseVideo();
+      }else{
+        ytPlayer.playVideo();
+      }
+    }catch(err){/* player not quite there; its own unmute still works */}
+  }
+  function handleMusicGesture(){
+    if(soundUnlocked||unlockPending)return;
+    disarmMusic();
+    applyUnlock();
   }
   function armMusic(){
-    /* passive + no preventDefault: these listeners only start the
-       music and must never interfere with dragging the card */
+    /* passive + no preventDefault: these listeners only unlock the
+       sound and must never interfere with dragging the card */
     document.addEventListener('pointerdown',handleMusicGesture,{capture:true,passive:true});
     document.addEventListener('touchstart',handleMusicGesture,{capture:true,passive:true});
     document.addEventListener('keydown',handleMusicGesture,true);
@@ -974,123 +996,89 @@
     document.removeEventListener('touchstart',handleMusicGesture,true);
     document.removeEventListener('keydown',handleMusicGesture,true);
   }
-  function restartMusicFromStart(){
-    /* Pause first, then rewind, so no mid-song blip escapes while
-       the seek lands; play() in the same gesture starts at 0. */
-    clearInterval(fadeTimer);
-    musicAudio.pause();
-    musicAudio.volume=0;
-    try{musicAudio.currentTime=0;}catch(err){/* metadata not ready yet */}
-    musicStarting=true;
-    var attempt=musicAudio.play();
-    fadeMusicIn();
-    if(attempt&&attempt.then){
-      attempt.then(function(){
-        musicStarting=false;musicStarted=true;
-      }).catch(function(){
-        /* Still blocked somehow: re-arm so the next touch retries
-           from second 0. */
-        musicStarting=false;musicStarted=false;
-        clearInterval(fadeTimer);
-        musicAudio.volume=0;
-        musicGestureSeen=false;
-        armMusic();
-      });
-    }else{
-      musicStarting=false;musicStarted=true;
-    }
-  }
-  function handleMusicGesture(){
-    if(musicGestureSeen)return;
-    musicGestureSeen=true;
-    disarmMusic();
-    if(musicStarting){
-      /* The load-time autoplay attempt is still settling; rewind
-         the moment it resolves or rejects, before any fade-in. */
-      restartAfterStart=true;
-      return;
-    }
-    restartMusicFromStart();
-  }
-  function startMusic(){
-    /* Load-time autoplay attempt. Volume stays at 0 until playback
-       is confirmed, and the gesture listeners stay armed: even if
-       this succeeds and the song advances unheard, the first real
-       interaction rewinds to the opening lyric. */
-    if(musicStarted||musicStarting)return;
-    musicStarting=true;
-    musicAudio.volume=0;
-    try{musicAudio.currentTime=0;}catch(err){/* metadata not ready yet */}
-    var attempt=musicAudio.play();
-    if(attempt&&attempt.then){
-      attempt.then(function(){
-        musicStarting=false;musicStarted=true;
-        if(restartAfterStart){
-          restartAfterStart=false;
-          restartMusicFromStart();
-        }else if(document.hidden){
-          /* Never let it advance unheard in a background tab. */
-          pausedByTab=true;
-          musicAudio.pause();
-          try{musicAudio.currentTime=0;}catch(err){/* ignore */}
-        }else{
-          fadeMusicIn();
-        }
-      }).catch(function(){
-        /* Autoplay blocked or load hiccup: stay armed so the first
-           interaction starts it from second 0. */
-        musicStarting=false;
-        musicAudio.volume=0;
-        try{musicAudio.currentTime=0;}catch(err){/* ignore */}
-        if(restartAfterStart){
-          restartAfterStart=false;
-          restartMusicFromStart();
-        }
-      });
-    }else{
-      musicStarting=false;musicStarted=true;
-      fadeMusicIn();
-    }
-  }
-  musicAudio.addEventListener('playing',function(){
-    musicStarted=true;pausedByTab=false;
+  function markSoundOn(){
     musicBox.classList.add('playing');
     /* The touch hint has done its job; no status text while playing. */
     musicNote.hidden=true;
-  });
-  musicAudio.addEventListener('pause',function(){
-    musicBox.classList.remove('playing');
-  });
-  musicAudio.addEventListener('error',function(){
-    musicStarting=false;restartAfterStart=false;
-    if(!musicStarted){
-      musicNote.textContent='Musiknya lagi nggak bisa dimuat';
-      if(musicGestureSeen){musicGestureSeen=false;armMusic();}
+  }
+  function watchSegment(){
+    /* Loop only the lyric segment, and notice if the visitor
+       unmuted through the player itself instead of touching the page. */
+    setInterval(function(){
+      if(!ytReady||!ytPlayer||!ytPlayer.getCurrentTime)return;
+      try{
+        var t=ytPlayer.getCurrentTime();
+        if(typeof t==='number'&&t>=SEG_END){
+          ytPlayer.seekTo(SEG_START,true);
+          if(!document.hidden)ytPlayer.playVideo();
+        }
+        if(!soundUnlocked&&ytPlayer.isMuted&&!ytPlayer.isMuted()&&
+           ytPlayer.getPlayerState&&ytPlayer.getPlayerState()===1){
+          soundUnlocked=true;
+          disarmMusic();
+          markSoundOn();
+        }
+      }catch(err){/* player busy; next tick retries */}
+    },250);
+  }
+  function onYtStateChange(event){
+    if(event.data===1){ /* playing */
+      if(soundUnlocked)markSoundOn();
+    }else if(event.data===0){ /* ended: back to the lyric */
+      musicBox.classList.remove('playing');
+      try{
+        ytPlayer.seekTo(SEG_START,true);
+        if(!document.hidden)ytPlayer.playVideo();
+      }catch(err){/* ignore */}
+    }else if(event.data===2){ /* paused */
+      musicBox.classList.remove('playing');
     }
-  });
+  }
+  window.onYouTubeIframeAPIReady=function(){
+    try{
+      ytPlayer=new YT.Player('ytFrame',{
+        events:{
+          onReady:function(){
+            ytReady=true;
+            try{
+              ytPlayer.setVolume(MUSIC_VOLUME);
+              if(unlockPending){
+                applyUnlock();
+              }else if(document.hidden){
+                pausedByTab=true;
+                ytPlayer.mute();
+                ytPlayer.pauseVideo();
+              }else{
+                ytPlayer.mute();
+                ytPlayer.seekTo(SEG_START,true);
+                ytPlayer.playVideo();
+              }
+            }catch(err){/* muted autoplay from the embed still runs */}
+            watchSegment();
+          },
+          onStateChange:onYtStateChange
+        }
+      });
+    }catch(err){/* API unavailable; the embed still plays muted */}
+  };
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){
-      if(musicStarted&&!musicAudio.paused){
+      if(ytReady&&ytPlayer&&ytPlayer.getPlayerState&&
+         ytPlayer.getPlayerState()===1){
         pausedByTab=true;
-        clearInterval(fadeTimer);
-        musicAudio.pause();
+        try{ytPlayer.pauseVideo();}catch(err){/* ignore */}
       }
     }else if(pausedByTab){
       pausedByTab=false;
-      musicAudio.volume=0;
-      /* Nobody has interacted yet: do not resume mid-song, the
-         opening lyric still has to be the first thing heard. */
-      if(!musicGestureSeen){
-        try{musicAudio.currentTime=0;}catch(err){/* ignore */}
+      /* Resume only once the sound has been unlocked; a still-muted
+         player stays paused rather than advancing unheard. */
+      if(soundUnlocked&&ytReady&&ytPlayer){
+        try{ytPlayer.playVideo();}catch(err){/* ignore */}
       }
-      var attempt=musicAudio.play();
-      if(attempt&&attempt.then){
-        attempt.then(fadeMusicIn).catch(function(){pausedByTab=true;});
-      }else fadeMusicIn();
     }
   });
   armMusic();
-  startMusic();
+  loadScript('https://www.youtube.com/iframe_api',function(){});
 
   /* pull achievements */
   var achievements=[
