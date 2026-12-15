@@ -2,21 +2,28 @@
 
 Halaman bio profile interaktif berbentuk name tag berlanyard. Kartunya bisa ditarik ke segala arah lalu dilepas untuk mengayun dengan fisika pegas, dibalik untuk melihat sisi lucu-lucuannya, dan disentil kalau lagi iseng.
 
+**Live:** https://aarrffqq.github.io/raff-bio-profile/
+
 ## Fitur
 
-- **Name tag bisa ditarik** — tarik kartunya, talinya ikut meregang, lepas dan kartu mengayun balik dengan fisika pegas.
-- **Kartu dua sisi** — depan foto + nama Raff, belakang konten lucu-lucuan (statistik iseng, level akses "Teman nongkrong").
+- **Name tag bisa ditarik** — tarik kartunya, talinya ikut meregang, lepas dan kartu mengayun balik dengan fisika pegas. Tarik jauh-jauh buat ledakan confetti.
+- **Kartu dua sisi** — depan foto + nama Raff, belakang konten lucu-lucuan (statistik iseng, level akses "Teman nongkrong") plus QR code ke halaman ini.
+- **Achievement tarikan** — 5× Pemanasan, 10× Atlet Tarik Kartu, 18× Legenda Lanyard.
+- **Mode anti-gravitasi** — kartu melayang-layang sendiri.
+- **Suara pegas "boing"** — bunyi pas kartu dilepas, bisa dimatikan.
+- **Stiker tempel** — tempel stiker di kartu, seret sesukanya, copot lagi kalau bosan.
+- **Kode rahasia** — ketik R-A-F-F (atau tap "Edisi terbatas" 4× di HP) buat Edisi Emas.
+- **Unduh kartu PNG** — wallpaper 1080×1920, stiker yang nempel ikut tergambar.
+- **Buku tamu iseng** — tinggalkan stempel kunjungan.
+- **Mood sesuai hari** — kartu berubah tag-nya mengikuti hari.
 - **Tombol Sentil!** — buat yang tangannya gatal.
 - **4 pilihan warna tali** — ganti sesuai mood.
-- **Penghitung tarikan + confetti** — tarik yang jauh, ada kejutannya.
 - **Mode gelap / terang** — default-nya dark mode, bisa diganti lewat tombol di kanan atas.
-- **Section "Tentang aku" & portofolio** — fakta tidak penting dan tempat project iseng.
+- **Section "Tentang aku" & portofolio** — fakta tidak penting dan tempat project iseng (segera hadir).
 
 ## Cara menjalankan
 
 Cukup buka `index.html` di browser. Tidak perlu build, tidak perlu server — semua sudah jadi satu file.
-
-Kalau mau online, aktifkan GitHub Pages dari repo ini (Settings → Pages → deploy dari branch `main`), atau deploy ke Vercel/Netlify.
 
 ## Teknologi
 
