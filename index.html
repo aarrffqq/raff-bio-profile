@@ -56,7 +56,8 @@
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Archivo",system-ui,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    overflow-x:hidden;transition:background .4s,color .4s}
+    overflow-x:hidden;overscroll-behavior-y:none;
+    transition:background .4s,color .4s}
   button{font:inherit;cursor:pointer}
   ::selection{background:var(--accent);color:var(--accent-ink)}
 
@@ -123,7 +124,12 @@
 
   .flip{position:relative;width:100%;aspect-ratio:348/528;transform-style:preserve-3d;
     will-change:transform;cursor:grab;touch-action:none;outline:none;
-    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+    -webkit-user-drag:none}
+  /* every part of the card must report touch-action:none, otherwise some
+     Android WebViews treat a drag starting on a child (photo, band, text)
+     as a page scroll and never deliver the move events to the card */
+  .flip,.flip *{touch-action:none;-webkit-user-drag:none}
   .flip:active{cursor:grabbing}
   .flip:focus-visible{outline:2px dashed var(--accent);outline-offset:8px;border-radius:26px}
   .face{position:absolute;inset:0;border-radius:24px;overflow:hidden;
@@ -384,10 +390,39 @@
     font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;
     text-transform:uppercase;color:var(--muted)}
   footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding:6px 0}
+
+  /* ---------- SOUNDTRACK (audio only, no video, no play button.
+     Official Apple Music preview, streamed from Apple's servers —
+     nothing is stored in this project. Browsers allow sound only
+     after a user gesture, so it starts on the first touch anywhere
+     on the page. Only a small song credit stays visible.) ---------- */
+  .music{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:2px}
+  .music-pill{display:inline-flex;align-items:center;gap:11px;max-width:min(92vw,430px);
+    padding:9px 16px 9px 14px;border-radius:99px;border:1px solid var(--line);
+    background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);
+    text-decoration:none;line-height:1.3;
+    transition:transform .25s cubic-bezier(.22,1,.36,1),background .3s,color .3s}
+  .music-pill:hover{transform:translateY(-1px)}
+  .music-pill:focus-visible{outline:2px dashed var(--accent);outline-offset:3px}
+  .music-credit{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+  .music-title{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .music-artist{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .music-eq{display:flex;align-items:flex-end;gap:2.5px;height:14px;flex:none}
+  .music-eq i{width:3px;height:4px;border-radius:2px;background:var(--accent);
+    transition:background .35s}
+  .music.playing .music-eq i{animation:music-eq .9s ease-in-out infinite}
+  .music.playing .music-eq i:nth-child(2){animation-delay:.22s}
+  .music.playing .music-eq i:nth-child(3){animation-delay:.45s}
+  @keyframes music-eq{0%,100%{height:4px}50%{height:14px}}
+  .music-note{margin:0;font-family:"IBM Plex Mono",monospace;
+    font-size:10px;letter-spacing:.09em;text-transform:uppercase;line-height:1.7;
+    color:var(--muted);text-align:center;text-wrap:balance}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    body,.face,.btn,.swatch,.row,.stat .fill,.mode-btn,.toast,.tray-btn{transition:none}
-    .gb-sticker,.stamp.fresh{animation:none}
+    body,.face,.btn,.swatch,.row,.stat .fill,.mode-btn,.toast,.tray-btn,
+    .music-pill{transition:none}
+    .gb-sticker,.stamp.fresh,.music.playing .music-eq i{animation:none}
   }
 
   /* ---------- PHONE ---------- */
@@ -486,6 +521,9 @@
     footer{flex-direction:column;gap:4px;padding:24px 20px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
       font-size:10.5px;letter-spacing:.1em;line-height:1.7}
     footer a{align-self:flex-start;padding:8px 0}
+    .music-pill{padding:9px 15px 9px 13px}
+    .music-title{font-size:13px}
+    .music-note{font-size:9.5px;max-width:min(100%,340px)}
   }
   @media(max-width:380px){
     .topbar{letter-spacing:.08em}
@@ -660,6 +698,21 @@
         GitHub @aarrffqq
       </a>
     </div>
+    <div class="music" id="music">
+      <a class="music-pill" href="https://music.apple.com/id/album/cowok-red-flag/6772423581?i=6772423807&amp;uo=4"
+         target="_blank" rel="noopener"
+         aria-label="Soundtrack Cowok Red Flag oleh DNA dan QoryGore — dengarkan lagu penuhnya di Apple Music">
+        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-credit">
+          <span class="music-title">Cowok Red Flag</span>
+          <span class="music-artist">DNA &amp; QoryGore</span>
+        </span>
+      </a>
+      <p class="music-note" id="musicNote">Sentuh halamannya — musiknya nyala sendiri</p>
+      <!-- Official Apple Music preview, streamed from Apple. -->
+      <audio id="musicAudio" preload="auto" loop
+        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8a/65/24/8a652491-ee03-077f-6dc7-56db6e27a239/mzaf_2056974729905213265.plus.aac.p.m4a"></audio>
+    </div>
     <div class="playrow">
       <ul class="achievements" id="achievements" aria-label="Pencapaian tarikan kartu"></ul>
     </div>
@@ -766,6 +819,8 @@
   <span>Psst… ketik R-A-F-F di keyboard</span>
   <a href="#stage">↑ Tarik kartunya lagi</a>
 </footer>
+
+
 
 <script>
 (function(){
@@ -882,6 +937,160 @@
       });
     }catch(err){/* silent */}
   }
+
+  /* Soundtrack: audio only, no video and no play button of ours.
+     The source is the official Apple Music preview of "Cowok Red
+     Flag", streamed from Apple's servers. Browsers block sound
+     before any interaction, so we try once on load, but that attempt
+     must never steal the opening: the first touch, click, card drag,
+     or key press anywhere on the page always rewinds to second 0
+     before playing, with a quick fade-in so the first words are
+     heard. The native loop likewise returns straight to second 0
+     at full volume. */
+  var musicBox=document.getElementById('music'),
+      musicAudio=document.getElementById('musicAudio'),
+      musicNote=document.getElementById('musicNote');
+  var MUSIC_VOLUME=.38;
+  var musicStarted=false,musicStarting=false,pausedByTab=false,fadeTimer=null;
+  var musicGestureSeen=false,restartAfterStart=false;
+  function fadeMusicIn(){
+    /* Fast ramp (~140ms) so the opening lyric is not faded away. */
+    clearInterval(fadeTimer);
+    fadeTimer=setInterval(function(){
+      var next=Math.min(MUSIC_VOLUME,musicAudio.volume+.12);
+      musicAudio.volume=next;
+      if(next>=MUSIC_VOLUME)clearInterval(fadeTimer);
+    },35);
+  }
+  function armMusic(){
+    /* passive + no preventDefault: these listeners only start the
+       music and must never interfere with dragging the card */
+    document.addEventListener('pointerdown',handleMusicGesture,{capture:true,passive:true});
+    document.addEventListener('touchstart',handleMusicGesture,{capture:true,passive:true});
+    document.addEventListener('keydown',handleMusicGesture,true);
+  }
+  function disarmMusic(){
+    document.removeEventListener('pointerdown',handleMusicGesture,true);
+    document.removeEventListener('touchstart',handleMusicGesture,true);
+    document.removeEventListener('keydown',handleMusicGesture,true);
+  }
+  function restartMusicFromStart(){
+    /* Pause first, then rewind, so no mid-song blip escapes while
+       the seek lands; play() in the same gesture starts at 0. */
+    clearInterval(fadeTimer);
+    musicAudio.pause();
+    musicAudio.volume=0;
+    try{musicAudio.currentTime=0;}catch(err){/* metadata not ready yet */}
+    musicStarting=true;
+    var attempt=musicAudio.play();
+    fadeMusicIn();
+    if(attempt&&attempt.then){
+      attempt.then(function(){
+        musicStarting=false;musicStarted=true;
+      }).catch(function(){
+        /* Still blocked somehow: re-arm so the next touch retries
+           from second 0. */
+        musicStarting=false;musicStarted=false;
+        clearInterval(fadeTimer);
+        musicAudio.volume=0;
+        musicGestureSeen=false;
+        armMusic();
+      });
+    }else{
+      musicStarting=false;musicStarted=true;
+    }
+  }
+  function handleMusicGesture(){
+    if(musicGestureSeen)return;
+    musicGestureSeen=true;
+    disarmMusic();
+    if(musicStarting){
+      /* The load-time autoplay attempt is still settling; rewind
+         the moment it resolves or rejects, before any fade-in. */
+      restartAfterStart=true;
+      return;
+    }
+    restartMusicFromStart();
+  }
+  function startMusic(){
+    /* Load-time autoplay attempt. Volume stays at 0 until playback
+       is confirmed, and the gesture listeners stay armed: even if
+       this succeeds and the song advances unheard, the first real
+       interaction rewinds to the opening lyric. */
+    if(musicStarted||musicStarting)return;
+    musicStarting=true;
+    musicAudio.volume=0;
+    try{musicAudio.currentTime=0;}catch(err){/* metadata not ready yet */}
+    var attempt=musicAudio.play();
+    if(attempt&&attempt.then){
+      attempt.then(function(){
+        musicStarting=false;musicStarted=true;
+        if(restartAfterStart){
+          restartAfterStart=false;
+          restartMusicFromStart();
+        }else if(document.hidden){
+          /* Never let it advance unheard in a background tab. */
+          pausedByTab=true;
+          musicAudio.pause();
+          try{musicAudio.currentTime=0;}catch(err){/* ignore */}
+        }else{
+          fadeMusicIn();
+        }
+      }).catch(function(){
+        /* Autoplay blocked or load hiccup: stay armed so the first
+           interaction starts it from second 0. */
+        musicStarting=false;
+        musicAudio.volume=0;
+        try{musicAudio.currentTime=0;}catch(err){/* ignore */}
+        if(restartAfterStart){
+          restartAfterStart=false;
+          restartMusicFromStart();
+        }
+      });
+    }else{
+      musicStarting=false;musicStarted=true;
+      fadeMusicIn();
+    }
+  }
+  musicAudio.addEventListener('playing',function(){
+    musicStarted=true;pausedByTab=false;
+    musicBox.classList.add('playing');
+    /* The touch hint has done its job; no status text while playing. */
+    musicNote.hidden=true;
+  });
+  musicAudio.addEventListener('pause',function(){
+    musicBox.classList.remove('playing');
+  });
+  musicAudio.addEventListener('error',function(){
+    musicStarting=false;restartAfterStart=false;
+    if(!musicStarted){
+      musicNote.textContent='Musiknya lagi nggak bisa dimuat';
+      if(musicGestureSeen){musicGestureSeen=false;armMusic();}
+    }
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      if(musicStarted&&!musicAudio.paused){
+        pausedByTab=true;
+        clearInterval(fadeTimer);
+        musicAudio.pause();
+      }
+    }else if(pausedByTab){
+      pausedByTab=false;
+      musicAudio.volume=0;
+      /* Nobody has interacted yet: do not resume mid-song, the
+         opening lyric still has to be the first thing heard. */
+      if(!musicGestureSeen){
+        try{musicAudio.currentTime=0;}catch(err){/* ignore */}
+      }
+      var attempt=musicAudio.play();
+      if(attempt&&attempt.then){
+        attempt.then(fadeMusicIn).catch(function(){pausedByTab=true;});
+      }else fadeMusicIn();
+    }
+  });
+  armMusic();
+  startMusic();
 
   /* pull achievements */
   var achievements=[
@@ -1528,16 +1737,61 @@
 
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
+  /* Dragging must work on every phone WebView, so it is deliberately
+     redundant: Pointer Events are the main path, plain Touch Events are
+     a fallback for WebViews that swallow pointermove, move/up are also
+     heard on window in case pointer capture is unavailable, and a
+     stale drag (gesture interrupted without pointerup/cancel, e.g. by
+     a system overlay) can always be taken over by the next touch
+     instead of locking the card forever. */
+  function beginDrag(id,px,py){
+    drag.id=id;drag.startPX=px;drag.startPY=py;
+    drag.lastPX=px;drag.lastPY=py;
+    drag.startX=s.x;drag.startY=s.y;drag.lastX=s.x;drag.lastY=s.y;
+    drag.lastT=performance.now();drag.moved=0;
+    s.dragging=true;s.vx=0;s.vy=0;
+  }
+  function moveDrag(id,px,py){
+    if(!s.dragging||id!==drag.id)return;
+    /* the same pointermove can arrive via both the card and window
+       listeners; process each position only once */
+    if(px===drag.lastPX&&py===drag.lastPY)return;
+    drag.lastPX=px;drag.lastPY=py;
+    var maxX=Math.min(geo.stageW*.36,300);
+    var nx=clamp(drag.startX+(px-drag.startPX),-maxX,maxX);
+    var ny=clamp(drag.startY+(py-drag.startPY),-110,240);
+    var now=performance.now(),dt=Math.max(now-drag.lastT,1);
+    s.vx=s.vx*.55+((nx-drag.lastX)/dt*16)*.45;
+    s.vy=s.vy*.55+((ny-drag.lastY)/dt*16)*.45;
+    drag.moved=Math.max(drag.moved,Math.hypot(nx-drag.startX,ny-drag.startY));
+    s.x=nx;s.y=ny;drag.lastX=nx;drag.lastY=ny;drag.lastT=now;
+    s.tiltTY=clamp(s.vx*1.4,-16,16);
+    s.tiltTX=clamp(-s.vy*.7,-10,10);
+  }
+  function finishDrag(id){
+    if(!s.dragging||id!==drag.id)return;
+    s.dragging=false;drag.id=null;
+    s.tiltTX=0;s.tiltTY=0;
+    if(drag.moved>24)boing(clamp(drag.moved/230,.15,1));
+    if(drag.moved>70){
+      s.pulls++;
+      hint.innerHTML='Mantap! Sudah ditarik <b>'+s.pulls+'×</b> — tarik lebih jauh buat kejutan';
+      if(drag.moved>190)burst();
+      checkAchievements(s.pulls);
+    }
+  }
+  function dragBusy(){
+    /* a live drag blocks other fingers, but one with no movement for a
+       while is stale (its up/cancel never arrived) and must not win */
+    return drag.id!==null&&performance.now()-drag.lastT<900;
+  }
   card.addEventListener('pointerdown',function(e){
     if(e.target&&e.target.closest&&e.target.closest('[data-secret]')){
       secretTap();e.preventDefault();return;
     }
-    if(drag.id!==null)return;
-    drag.id=e.pointerId;drag.startPX=e.clientX;drag.startPY=e.clientY;
-    drag.startX=s.x;drag.startY=s.y;drag.lastX=s.x;drag.lastY=s.y;
-    drag.lastT=performance.now();drag.moved=0;
-    s.dragging=true;s.vx=0;s.vy=0;
-    card.setPointerCapture(e.pointerId);
+    if(dragBusy())return;
+    beginDrag(e.pointerId,e.clientX,e.clientY);
+    try{card.setPointerCapture(e.pointerId);}catch(err){/* window hears the rest */}
     e.preventDefault();
   });
   var finePointer=window.matchMedia('(pointer:fine)').matches;
@@ -1554,32 +1808,52 @@
       s.tiltTX=clamp(-((e.clientY-hoverRect.top)/hoverRect.height-.5)*10,-6,6);
       return;
     }
-    if(e.pointerId!==drag.id)return;
-    var maxX=Math.min(geo.stageW*.36,300);
-    var nx=clamp(drag.startX+(e.clientX-drag.startPX),-maxX,maxX);
-    var ny=clamp(drag.startY+(e.clientY-drag.startPY),-110,240);
-    var now=performance.now(),dt=Math.max(now-drag.lastT,1);
-    s.vx=s.vx*.55+((nx-drag.lastX)/dt*16)*.45;
-    s.vy=s.vy*.55+((ny-drag.lastY)/dt*16)*.45;
-    drag.moved=Math.max(drag.moved,Math.hypot(nx-drag.startX,ny-drag.startY));
-    s.x=nx;s.y=ny;drag.lastX=nx;drag.lastY=ny;drag.lastT=now;
-    s.tiltTY=clamp(s.vx*1.4,-16,16);
-    s.tiltTX=clamp(-s.vy*.7,-10,10);
+    moveDrag(e.pointerId,e.clientX,e.clientY);
   });
-  function endDrag(e){
-    if(!s.dragging||e.pointerId!==drag.id)return;
-    s.dragging=false;drag.id=null;
-    s.tiltTX=0;s.tiltTY=0;
-    if(drag.moved>24)boing(clamp(drag.moved/230,.15,1));
-    if(drag.moved>70){
-      s.pulls++;
-      hint.innerHTML='Mantap! Sudah ditarik <b>'+s.pulls+'×</b> — tarik lebih jauh buat kejutan';
-      if(drag.moved>190)burst();
-      checkAchievements(s.pulls);
-    }
-  }
+  function endDrag(e){finishDrag(e.pointerId);}
   card.addEventListener('pointerup',endDrag);
   card.addEventListener('pointercancel',endDrag);
+  /* if capture failed or the finger slides off the card, window still
+     receives the gesture so the card follows and releases cleanly */
+  window.addEventListener('pointermove',function(e){
+    moveDrag(e.pointerId,e.clientX,e.clientY);
+  },{passive:true});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+  /* Touch Events fallback (only acts when Pointer Events did not) */
+  function touchById(list,id){
+    for(var i=0;i<list.length;i++)
+      if('touch-'+list[i].identifier===id)return list[i];
+    return null;
+  }
+  card.addEventListener('touchstart',function(e){
+    if(dragBusy())return;
+    var t=e.changedTouches[0];
+    if(!t)return;
+    if(e.target&&e.target.closest&&e.target.closest('[data-secret]'))return;
+    beginDrag('touch-'+t.identifier,t.clientX,t.clientY);
+    e.preventDefault();
+  },{passive:false});
+  window.addEventListener('touchmove',function(e){
+    if(!s.dragging||typeof drag.id!=='string')return;
+    var t=touchById(e.changedTouches,drag.id);
+    if(!t)return;
+    moveDrag(drag.id,t.clientX,t.clientY);
+    e.preventDefault(); /* the card moves, the page must not scroll */
+  },{passive:false});
+  function endTouch(e){
+    if(typeof drag.id!=='string')return;
+    if(touchById(e.changedTouches,drag.id))finishDrag(drag.id);
+  }
+  window.addEventListener('touchend',endTouch);
+  window.addEventListener('touchcancel',endTouch);
+  /* never leave the card stuck in a drag after an interruption */
+  window.addEventListener('blur',function(){
+    if(s.dragging)finishDrag(drag.id);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden&&s.dragging)finishDrag(drag.id);
+  });
   card.addEventListener('pointerleave',function(){if(!s.dragging){s.tiltTX=0;s.tiltTY=0;}});
   card.addEventListener('dblclick',function(e){
     if(e.target&&e.target.closest&&
@@ -1880,6 +2154,7 @@
 
     mover.style.transform='translate('+s.x.toFixed(2)+'px,'+
       s.y.toFixed(2)+'px) rotate('+s.rot.toFixed(2)+'deg)';
+
     card.style.transform='perspective(1100px) rotateY('+
       (s.flip+s.tiltY).toFixed(2)+'deg) rotateX('+s.tiltX.toFixed(2)+'deg)';
     var shadowX=Math.round(-s.x*.35);
